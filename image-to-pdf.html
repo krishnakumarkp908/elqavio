@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image to PDF - ELQAVIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#24364b}
+header{background:white;padding:18px;text-align:center;border-bottom:1px solid #e3eaf1}
+.logo{font-size:25px;font-weight:bold;color:#173b68;text-decoration:none}
+.logo span{color:#087e8b}
+.container{max-width:650px;margin:30px auto;padding:18px}
+h1{text-align:center;color:#173b68}
+.intro{text-align:center;color:#66758a;line-height:1.6}
+.panel{background:white;padding:22px;border:1px solid #e1e9f1;border-radius:15px;margin-top:24px}
+label{display:block;font-weight:bold;margin:16px 0 8px}
+input[type=file],select{width:100%;padding:12px;border:1px solid #ccd8e4;border-radius:8px;font-size:16px;background:white}
+button{padding:11px 14px;border:0;border-radius:8px;background:#087e8b;color:white;font-size:14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.main-btn{width:100%;padding:14px;font-size:16px;margin-top:20px}
+#message{text-align:center;color:#087e8b;line-height:1.5;margin-top:18px}
+#imageList{margin-top:15px}
+.item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e1e9f1;border-radius:9px;margin-top:10px}
+.item img{width:65px;height:65px;object-fit:cover;border-radius:6px}
+.item-info{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+.actions button{padding:8px 10px}
+.remove{background:#b64242}
+.note{background:#f1f8f3;padding:12px;border-radius:8px;font-size:13px;line-height:1.6;color:#456;margin-top:18px}
+.back{text-align:center;margin:25px}
+.back a{color:#087e8b;text-decoration:none;font-weight:bold}
+footer{text-align:center;padding:25px;color:#66758a;font-size:13px}
+@media(max-width:450px){.container{padding:14px}.panel{padding:16px}.item{gap:7px}.item img{width:52px;height:52px}.actions button{padding:7px}}
+</style>
+</head>
+<body>
+
+<header>
+<a class="logo" href="index.html">ELQA<span>VIO</span></a>
+</header>
+
+<div class="container">
+<h1>Image to PDF</h1>
+<p class="intro">Convert multiple images into one PDF document easily.</p>
+
+<div class="panel">
+
+<label for="images">Choose Images</label>
+<input type="file" id="images" accept="image/*" multiple>
+
+<p id="message">Select one or more images to get started.</p>
+
+<div id="imageList"></div>
+
+<label for="pageSize">PDF Page Size</label>
+<select id="pageSize">
+<option value="a4">A4</option>
+<option value="letter">Letter</option>
+<option value="fit">Fit to Image</option>
+</select>
+
+<label for="orientation">Page Orientation</label>
+<select id="orientation">
+<option value="portrait">Portrait</option>
+<option value="landscape">Landscape</option>
+</select>
+
+<button class="main-btn" id="convert" disabled>Convert to PDF</button>
+<button class="main-btn" id="download" disabled>Download PDF</button>
+
+<div class="note">
+<strong>Tip:</strong> Use the Up and Down buttons to change image order. Each image will be placed on a separate PDF page. Your images are processed in your browser and are not uploaded to our server.
+</div>
+
+</div>
+
+<div class="back">
+<a href="index.html">← Back to ELQAVIO Home</a>
+</div>
+</div>
+
+<footer>© 2026 ELQAVIO. All Rights Reserved.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<script>
+const imageInput=document.getElementById("images");
+const imageList=document.getElementById("imageList");
+const message=document.getElementById("message");
+const convertBtn=document.getElementById("convert");
+const downloadBtn=document.getElementById("download");
+const pageSize=document.getElementById("pageSize");
+const orientation=document.getElementById("orientation");
+
+let images=[];
+let outputUrl=null;
+let busy=false;
+
+function updateList(){
+ imageList.innerHTML="";
+
+ images.forEach((item,index)=>{
+  const row=document.createElement("div");
+  row.className="item";
+
+  const thumb=document.createElement("img");
+  thumb.src=item.url;
+  thumb.alt="Image "+(index+1);
+
+  const info=document.createElement("div");
+  info.className="item-info";
+  info.textContent=(index+1)+". "+item.file.name;
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const up=document.createElement("button");
+  up.textContent="↑";
+  up.title="Move up";
+  up.disabled=index===0;
+  up.addEventListener("click",()=>move(index,-1));
+
+  const down=document.createElement("button");
+  down.textContent="↓";
+  down.title="Move down";
+  down.disabled=index===images.length-1;
+  down.addEventListener("click",()=>move(index,1));
+
+  const remove=document.createElement("button");
+  remove.textContent="×";
+  remove.title="Remove image";
+  remove.className="remove";
+  remove.addEventListener("click",()=>removeImage(index));
+
+  actions.append(up,down,remove);
+  row.append(thumb,info,actions);
+  imageList.appendChild(row);
+ });
+
+ convertBtn.disabled=images.length===0||busy;
+ message.textContent=images.length
+  ? images.length+" image(s) selected."
+  : "Select one or more images to get started.";
+}
+
+function move(index,direction){
+ const newIndex=index+direction;
+ if(newIndex<0||newIndex>=images.length)return;
+ [images[index],images[newIndex]]=[images[newIndex],images[index]];
+ downloadBtn.disabled=true;
+ if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null;}
+ updateList();
+}
+
+function removeImage(index){
+ URL.revokeObjectURL(images[index].url);
+ images.splice(index,1);
+ downloadBtn.disabled=true;
+ if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null;}
+ updateList();
+}
+
+imageInput.addEventListener("change",function(){
+ const files=Array.from(this.files||[]);
+ const valid=files.filter(f=>f.type.startsWith("image/"));
+
+ if(valid.length!==files.length){
+  message.textContent="Some files were not images and have been skipped.";
+ }
+
+ valid.forEach(file=>{
+  images.push({file:file,url:URL.createObjectURL(file)});
+ });
+
+ downloadBtn.disabled=true;
+ if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null;}
+ updateList();
+ this.value="";
+});
+
+function loadImage(url){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>resolve(img);
+  img.onerror=()=>reject(new Error("An image could not be loaded."));
+  img.src=url;
+ });
+}
+
+convertBtn.addEventListener("click",async function(){
+ if(!images.length||busy)return;
+
+ if(!window.jspdf){
+  message.textContent="PDF library could not load. Check your internet connection and refresh.";
+  return;
+ }
+
+ busy=true;
+ convertBtn.disabled=true;
+ downloadBtn.disabled=true;
+
+ try{
+  const {jsPDF}=window.jspdf;
+  let pdf=null;
+
+  for(let i=0;i<images.length;i++){
+   message.textContent="Converting image "+(i+1)+" of "+images.length+"...";
+
+   const img=await loadImage(images[i].url);
+
+   let pdfOrientation=orientation.value;
+   let format=pageSize.value;
+
+   if(format==="fit"){
+    pdfOrientation=img.naturalWidth>img.naturalHeight?"landscape":"portrait";
+    const width=img.naturalWidth*0.75;
+    const height=img.naturalHeight*0.75;
+
+    if(!pdf){
+     pdf=new jsPDF({
+      orientation:pdfOrientation,
+      unit:"pt",
+      format:[width,height],
+      compress:true
+     });
+    }else{
+     pdf.addPage([width,height],pdfOrientation);
+    }
+
+    pdf.addImage(img,"JPEG",0,0,width,height,undefined,"FAST");
+   }else{
+    const page= format==="a4"?[595.28,841.89]:[612,792];
+    const width=pdfOrientation==="landscape"?page[1]:page[0];
+    const height=pdfOrientation==="landscape"?page[0]:page[1];
+
+    if(!pdf){
+     pdf=new jsPDF({
+      orientation:pdfOrientation,
+      unit:"pt",
+      format:format,
+      compress:true
+     });
+    }else{
+     pdf.addPage(format,pdfOrientation);
+    }
+
+    const margin=24;
+    const scale=Math.min(
+     (width-margin*2)/img.naturalWidth,
+     (height-margin*2)/img.naturalHeight
+    );
+
+    const drawW=img.naturalWidth*scale;
+    const drawH=img.naturalHeight*scale;
+    const x=(width-drawW)/2;
+    const y=(height-drawH)/2;
+
+    const canvas=document.createElement("canvas");
+    canvas.width=img.naturalWidth;
+    canvas.height=img.naturalHeight;
+
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0);
+
+    const data=canvas.toDataURL("image/jpeg",0.92);
+    pdf.addImage(data,"JPEG",x,y,drawW,drawH,undefined,"FAST");
+
+    canvas.width=1;
+    canvas.height=1;
+   }
+  }
+
+  message.textContent="Preparing your PDF...";
+  const blob=pdf.output("blob");
+
+  if(outputUrl)URL.revokeObjectURL(outputUrl);
+  outputUrl=URL.createObjectURL(blob);
+
+  message.textContent="Success! "+images.length+" image(s) converted into one PDF.";
+  downloadBtn.disabled=false;
+
+ }catch(error){
+  console.error(error);
+  message.textContent="Error: "+(error.message||"Could not create PDF. Please try again.");
+ }finally{
+  busy=false;
+  convertBtn.disabled=images.length===0;
+ }
+});
+
+downloadBtn.addEventListener("click",function(){
+ if(!outputUrl)return;
+ const a=document.createElement("a");
+ a.href=outputUrl;
+ a.download="elqavio-images.pdf";
+ a.click();
+});
+</script>
+
+</body>
+</html>
