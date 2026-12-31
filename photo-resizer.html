@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photo Resizer - ELQAVIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#24364b}
+header{background:white;padding:18px;text-align:center;border-bottom:1px solid #e3eaf1}
+.logo{font-size:25px;font-weight:bold;color:#173b68;text-decoration:none}
+.logo span{color:#087e8b}
+.container{max-width:650px;margin:35px auto;padding:20px}
+h1{text-align:center;color:#173b68}
+.intro{text-align:center;color:#66758a;line-height:1.6}
+.panel{background:white;padding:22px;border:1px solid #e1e9f1;border-radius:15px;margin-top:25px}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input[type=file],input[type=number],select{width:100%;padding:12px;border:1px solid #ccd8e4;border-radius:8px;font-size:16px;background:white}
+.dimensions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;align-items:center;gap:9px;margin-top:17px}
+.check label{margin:0;font-weight:normal}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#087e8b;color:white;font-size:16px;font-weight:bold;margin-top:18px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+#preview{display:none;max-width:100%;max-height:350px;margin:20px auto;border-radius:8px}
+#message{text-align:center;color:#087e8b;line-height:1.5}
+.back{text-align:center;margin:25px}
+.back a{color:#087e8b;text-decoration:none;font-weight:bold}
+footer{text-align:center;padding:25px;color:#66758a;font-size:13px}
+@media(max-width:450px){.container{padding:14px;margin:20px auto}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html">ELQA<span>VIO</span></a>
+</header>
+
+<div class="container">
+<h1>Photo Resizer</h1>
+<p class="intro">Resize your images easily. Upload a photo, enter the dimensions and download your resized image.</p>
+
+<div class="panel">
+<label for="photo">Choose your photo</label>
+<input type="file" id="photo" accept="image/*">
+
+<div class="dimensions">
+<div>
+<label for="width">Width (px)</label>
+<input type="number" id="width" min="1" max="10000" placeholder="Width">
+</div>
+<div>
+<label for="height">Height (px)</label>
+<input type="number" id="height" min="1" max="10000" placeholder="Height">
+</div>
+</div>
+
+<div class="check">
+<input type="checkbox" id="ratio" checked>
+<label for="ratio">Maintain original aspect ratio</label>
+</div>
+
+<label for="format">Output format</label>
+<select id="format">
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+</select>
+
+<img id="preview" alt="Image preview">
+
+<p id="message">Select an image to get started.</p>
+
+<button id="resize" disabled>Resize Photo</button>
+<button id="download" disabled>Download Image</button>
+</div>
+
+<div class="back">
+<a href="index.html">← Back to ELQAVIO Home</a>
+</div>
+</div>
+
+<footer>© 2026 ELQAVIO. All Rights Reserved.</footer>
+
+<script>
+const photo = document.getElementById("photo");
+const widthInput = document.getElementById("width");
+const heightInput = document.getElementById("height");
+const ratio = document.getElementById("ratio");
+const format = document.getElementById("format");
+const preview = document.getElementById("preview");
+const message = document.getElementById("message");
+const resizeBtn = document.getElementById("resize");
+const downloadBtn = document.getElementById("download");
+
+let originalImage = new Image();
+let originalWidth = 0;
+let originalHeight = 0;
+let resizedUrl = null;
+
+photo.addEventListener("change", function(){
+ const file = this.files[0];
+ if(!file) return;
+
+ if(!file.type.startsWith("image/")){
+  message.textContent = "Please select a valid image.";
+  return;
+ }
+
+ const reader = new FileReader();
+ reader.onload = function(e){
+  originalImage.onload = function(){
+   originalWidth = originalImage.naturalWidth;
+   originalHeight = originalImage.naturalHeight;
+   widthInput.value = originalWidth;
+   heightInput.value = originalHeight;
+   preview.src = e.target.result;
+   preview.style.display = "block";
+   message.textContent = "Original size: "+originalWidth+" × "+originalHeight+" px";
+   resizeBtn.disabled = false;
+   downloadBtn.disabled = true;
+  };
+  originalImage.src = e.target.result;
+ };
+ reader.readAsDataURL(file);
+});
+
+widthInput.addEventListener("input", function(){
+ if(ratio.checked && originalWidth){
+  const w = Number(widthInput.value);
+  heightInput.value = w > 0 ? Math.round(w*originalHeight/originalWidth) : "";
+ }
+});
+
+heightInput.addEventListener("input", function(){
+ if(ratio.checked && originalHeight){
+  const h = Number(heightInput.value);
+  widthInput.value = h > 0 ? Math.round(h*originalWidth/originalHeight) : "";
+ }
+});
+
+resizeBtn.addEventListener("click", function(){
+ const w = Number(widthInput.value);
+ const h = Number(heightInput.value);
+
+ if(!originalWidth || !w || !h || w<1 || h<1 || w>10000 || h>10000){
+  message.textContent = "Enter valid width and height (1–10000 px).";
+  return;
+ }
+
+ const canvas = document.createElement("canvas");
+ canvas.width = w;
+ canvas.height = h;
+ const ctx = canvas.getContext("2d");
+
+ if(format.value === "image/jpeg"){
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,w,h);
+ }
+
+ ctx.drawImage(originalImage,0,0,w,h);
+
+ canvas.toBlob(function(blob){
+  if(!blob){
+   message.textContent = "Could not resize this image. Please try another.";
+   return;
+  }
+  if(resizedUrl) URL.revokeObjectURL(resizedUrl);
+  resizedUrl = URL.createObjectURL(blob);
+  preview.src = resizedUrl;
+  message.textContent = "Done! New size: "+w+" × "+h+" px";
+  downloadBtn.disabled = false;
+ },format.value,0.92);
+});
+
+downloadBtn.addEventListener("click",function(){
+ if(!resizedUrl) return;
+ const link = document.createElement("a");
+ link.href = resizedUrl;
+ link.download = "elqavio-resized."+(format.value === "image/png" ? "png" : "jpg");
+ link.click();
+});
+</script>
+</body>
+</html>
