@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Page Organizer - ELQAVIO</title>
+<meta name="description" content="Reorder and remove PDF pages online for free. Download your organized PDF.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#243b53}
+header{background:#173b68;color:white;padding:18px;text-align:center}
+header h2{margin:0}
+.container{max-width:650px;margin:25px auto;padding:20px}
+.card{background:white;padding:22px;border-radius:14px;box-shadow:0 3px 15px #00000012}
+h1{font-size:25px;margin-top:0;color:#173b68}
+p{line-height:1.6;color:#526477}
+label{display:block;margin-top:15px;font-weight:bold}
+input,button{width:100%;padding:13px;margin:9px 0;border-radius:8px;font-size:16px}
+input{border:1px solid #ccd6e0;background:white}
+button{border:0;background:#087e8b;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.back{display:inline-block;margin-bottom:15px;color:#087e8b;text-decoration:none;font-weight:bold}
+.note{background:#eaf5f5;padding:12px;border-radius:8px;font-size:14px}
+#pageList{margin-top:15px}
+.page-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;margin:8px 0;background:#f4f8fc;border:1px solid #dce6ef;border-radius:8px}
+.page-number{font-weight:bold;flex:1}
+.actions{display:flex;gap:5px}
+.actions button{width:auto;margin:0;padding:9px 12px;font-size:14px}
+.remove{background:#c0392b}
+#status{margin-top:15px;font-weight:bold;overflow-wrap:anywhere}
+footer{text-align:center;padding:20px;color:#65758b;font-size:13px}
+@media(max-width:400px){
+.card{padding:15px}
+.actions button{padding:8px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<header><h2>ELQAVIO</h2></header>
+
+<div class="container">
+<a class="back" href="index.html">← Back to Home</a>
+
+<div class="card">
+<h1>📄 PDF Page Organizer</h1>
+<p>Reorder PDF pages, remove unwanted pages and download your organized PDF.</p>
+
+<div class="note">
+Your PDF is processed locally in your browser. It is not uploaded to our server.
+</div>
+
+<label>Select PDF File</label>
+<input type="file" id="pdfFile" accept="application/pdf">
+
+<div id="editor" style="display:none">
+<p><b>Arrange your pages</b></p>
+<p>Use the arrows to change page order or remove unwanted pages.</p>
+<div id="pageList"></div>
+<button id="downloadBtn">Download Organized PDF</button>
+</div>
+
+<p id="status">Select a PDF file to begin.</p>
+</div>
+</div>
+
+<footer>© 2026 ELQAVIO. All rights reserved.</footer>
+
+<script>
+const fileInput=document.getElementById("pdfFile");
+const pageList=document.getElementById("pageList");
+const editor=document.getElementById("editor");
+const downloadBtn=document.getElementById("downloadBtn");
+const statusBox=document.getElementById("status");
+
+let originalBytes=null;
+let pageOrder=[];
+
+fileInput.addEventListener("change",async()=>{
+const file=fileInput.files[0];
+if(!file)return;
+
+if(!window.PDFLib){
+statusBox.textContent="PDF library could not load. Check your internet connection and refresh.";
+return;
+}
+
+statusBox.textContent="Loading PDF pages...";
+editor.style.display="none";
+downloadBtn.disabled=true;
+
+try{
+originalBytes=await file.arrayBuffer();
+const pdf=await PDFLib.PDFDocument.load(originalBytes);
+const total=pdf.getPageCount();
+
+if(total===0)throw new Error("This PDF has no pages.");
+
+pageOrder=Array.from({length:total},(_,i)=>i);
+renderPages();
+editor.style.display="block";
+downloadBtn.disabled=false;
+statusBox.textContent="PDF loaded successfully. "+total+" pages found.";
+
+}catch(error){
+statusBox.textContent="Error: "+error.message;
+}
+});
+
+function renderPages(){
+pageList.innerHTML="";
+
+pageOrder.forEach((pageIndex,position)=>{
+const item=document.createElement("div");
+item.className="page-item";
+
+const number=document.createElement("span");
+number.className="page-number";
+number.textContent="Page "+(pageIndex+1);
+
+const actions=document.createElement("div");
+actions.className="actions";
+
+const up=document.createElement("button");
+up.textContent="↑";
+up.title="Move up";
+up.disabled=position===0;
+up.addEventListener("click",()=>{
+[pageOrder[position-1],pageOrder[position]]=
+[pageOrder[position],pageOrder[position-1]];
+renderPages();
+});
+
+const down=document.createElement("button");
+down.textContent="↓";
+down.title="Move down";
+down.disabled=position===pageOrder.length-1;
+down.addEventListener("click",()=>{
+[pageOrder[position+1],pageOrder[position]]=
+[pageOrder[position],pageOrder[position+1]];
+renderPages();
+});
+
+const remove=document.createElement("button");
+remove.textContent="Remove";
+remove.className="remove";
+remove.title="Remove page";
+remove.disabled=pageOrder.length<=1;
+remove.addEventListener("click",()=>{
+if(pageOrder.length<=1)return;
+pageOrder.splice(position,1);
+renderPages();
+statusBox.textContent="Page removed. "+pageOrder.length+" pages remaining.";
+});
+
+actions.append(up,down,remove);
+item.append(number,actions);
+pageList.appendChild(item);
+});
+}
+
+downloadBtn.addEventListener("click",async()=>{
+if(!originalBytes||!pageOrder.length)return;
+
+downloadBtn.disabled=true;
+statusBox.textContent="Creating your organized PDF. Please wait...";
+
+try{
+const source=await PDFLib.PDFDocument.load(originalBytes);
+const output=await PDFLib.PDFDocument.create();
+
+const copiedPages=await output.copyPages(source,pageOrder);
+copiedPages.forEach(page=>output.addPage(page));
+
+const bytes=await output.save();
+const blob=new Blob([bytes],{type:"application/pdf"});
+const url=URL.createObjectURL(blob);
+
+const link=document.createElement("a");
+link.href=url;
+link.download="elqavio-organized.pdf";
+document.body.appendChild(link);
+link.click();
+link.remove();
+
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+statusBox.textContent="Success! Your organized PDF has been downloaded.";
+
+}catch(error){
+statusBox.textContent="Error: "+error.message;
+}finally{
+downloadBtn.disabled=false;
+}
+});
+</script>
+
+</body>
+</html>
