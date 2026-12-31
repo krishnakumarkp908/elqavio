@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ELQAVIO - Free online tools, PDF utilities, education, jobs, calculators and useful digital services.">
+<title>ELQAVIO - Smart Digital Services</title>
+<style>
+:root {
+  --blue: #173b68;
+  --teal: #087e8b;
+  --light: #f4f8fc;
+  --text: #24364b;
+  --muted: #66758a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: var(--text);
+  background: #fff;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid #e6edf4;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.nav {
+  max-width: 1120px;
+  margin: auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.logo {
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--blue);
+  text-decoration: none;
+  letter-spacing: -.8px;
+}
+.logo span { color: var(--teal); }
+nav { display: flex; gap: 22px; }
+nav a {
+  text-decoration: none;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.hero {
+  background: linear-gradient(135deg,#edf5fc,#e9f8f7);
+  text-align: center;
+  padding: 65px 20px 55px;
+}
+.hero h1 {
+  color: var(--blue);
+  font-size: clamp(30px,5vw,46px);
+  margin: 0 0 15px;
+  line-height: 1.15;
+}
+.hero p {
+  color: var(--muted);
+  font-size: 17px;
+  max-width: 650px;
+  margin: 0 auto 25px;
+  line-height: 1.6;
+}
+.search {
+  max-width: 570px;
+  margin: auto;
+  display: flex;
+  background: white;
+  border: 1px solid #dce6ef;
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 5px 20px #173b6810;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 13px;
+  font-size: 15px;
+  background: transparent;
+}
+.search button {
+  border: 0;
+  border-radius: 9px;
+  background: var(--teal);
+  color: white;
+  padding: 0 20px;
+  font-weight: 700;
+}
+main {
+  max-width: 1120px;
+  margin: auto;
+  padding: 42px 20px 60px;
+}
+.section-head { margin-bottom: 23px; }
+.section-head h2 {
+  color: var(--blue);
+  font-size: 26px;
+  margin: 0 0 8px;
+}
+.section-head p { color: var(--muted); margin: 0; line-height: 1.5; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px;
+}
+.card {
+  border: 1px solid #e4ebf2;
+  border-radius: 14px;
+  padding: 22px;
+  background: white;
+  text-decoration: none;
+  color: inherit;
+  transition: .2s;
+}
+.card:hover {
+  border-color: #8ac5ca;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px #173b6810;
+}
+.icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: #eaf5f7;
+  border-radius: 12px;
+  font-size: 24px;
+  margin-bottom: 15px;
+}
+.card h3 { margin: 0 0 8px; color: var(--blue); font-size: 18px; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.tools { margin-top: 48px; }
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 14px;
+}
+.tool {
+  background: var(--light);
+  padding: 17px;
+  border-radius: 11px;
+  border: 1px solid #e7edf4;
+}
+.tool strong { display: block; color: var(--blue); margin-bottom: 6px; }
+.tool small { color: var(--muted); line-height: 1.5; }
+.note {
+  margin-top: 25px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #f0f8f7;
+  color: #42616a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+footer {
+  background: #142e4e;
+  color: #dce7f2;
+  text-align: center;
+  padding: 28px 18px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+footer a { color: white; text-decoration: none; margin: 0 8px; }
+@media(max-width:700px) {
+  .nav { padding: 14px 16px; }
+  nav { gap: 12px; }
+  nav a { font-size: 12px; }
+  .hero { padding: 48px 17px 42px; }
+  .hero p { font-size: 15px; }
+  main { padding: 32px 16px 45px; }
+  .grid { grid-template-columns: repeat(2,1fr); gap: 12px; }
+  .card { padding: 16px; }
+  .tool-grid { grid-template-columns: repeat(2,1fr); gap: 10px; }
+}
+@media(max-width:390px) {
+  .logo { font-size: 21px; }
+  nav { gap: 9px; }
+  nav a { font-size: 11px; }
+  .grid,.tool-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="#">ELQA<span>VIO</span></a>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#tools">Tools</a>
+      <a href="#categories">Explore</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Everything You Need,<br>All in One Place.</h1>
+  <p>Discover useful online tools, digital services and information to make your everyday tasks easier.</p>
+  <div class="search">
+    <input type="search" id="searchInput" placeholder="Search tools and services...">
+    <button onclick="searchItems()">Search</button>
+  </div>
+</section>
+
+<main>
+  <section id="categories">
+    <div class="section-head">
+      <h2>Explore Our Services</h2>
+      <p>Simple and useful services, designed for everyone.</p>
+    </div>
+
+    <div class="grid" id="categoryGrid">
+      <a class="card" href="#tools" data-search="online tools photo pdf image">
+        <div class="icon">🛠️</div>
+        <h3>Online Tools</h3>
+        <p>Easy tools for images, PDFs and everyday digital tasks.</p>
+      </a>
+      <a class="card" href="#jobs" data-search="jobs careers employment">
+        <div class="icon">💼</div>
+        <h3>Jobs & Careers</h3>
+        <p>Explore useful job information and career resources.</p>
+      </a>
+      <a class="card" href="#education" data-search="education learning study">
+        <div class="icon">🎓</div>
+        <h3>Education</h3>
+        <p>Learning resources and helpful educational information.</p>
+      </a>
+      <a class="card" href="#calculators" data-search="calculators finance math">
+        <div class="icon">🧮</div>
+        <h3>Calculators</h3>
+        <p>Simple calculators for common everyday needs.</p>
+      </a>
+      <a class="card" href="#information" data-search="useful information guides">
+        <div class="icon">📚</div>
+        <h3>Useful Information</h3>
+        <p>Practical guides, tips and helpful information.</p>
+      </a>
+      <a class="card" href="#digital" data-search="digital services online">
+        <div class="icon">🌐</div>
+        <h3>Digital Services</h3>
+        <p>Discover useful digital services in one place.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="tools" id="tools">
+    <div class="section-head">
+      <h2>Popular Online Tools</h2>
+      <p>Useful tools we are preparing for you.</p>
+    </div>
+    <div class="tool-grid">
+      <div class="tool"><strong>📷 Photo Resizer</strong><small>Resize images easily.</small></div>
+      <div class="tool"><strong>🪪 Passport Photo Maker</strong><small>Prepare passport-size photos.</small></div>
+      <div class="tool"><strong>✍️ Signature Resizer</strong><small>Resize signature images.</small></div>
+      <div class="tool"><strong>📄 PDF Compressor</strong><small>Reduce PDF file size.</small></div>
+      <div class="tool"><strong>🖼️ Image to PDF</strong><small>Convert images into PDF files.</small></div>
+      <div class="tool"><strong>📑 PDF Merger</strong><small>Combine PDF files.</small></div>
+    </div>
+    <div class="note">New tools and services are being added. Please check back soon.</div>
+  </section>
+
+  <section class="tools" id="jobs">
+    <div class="section-head"><h2>Jobs & Careers</h2><p>Useful career resources coming soon.</p></div>
+  </section>
+  <section class="tools" id="education">
+    <div class="section-head"><h2>Education</h2><p>Learning resources coming soon.</p></div>
+  </section>
+  <section class="tools" id="calculators">
+    <div class="section-head"><h2>Calculators</h2><p>Everyday calculators coming soon.</p></div>
+  </section>
+  <section class="tools" id="information">
+    <div class="section-head"><h2>Useful Information</h2><p>Helpful guides and information coming soon.</p></div>
+  </section>
+  <section class="tools" id="digital">
+    <div class="section-head"><h2>Digital Services</h2><p>More digital services coming soon.</p></div>
+  </section>
+</main>
+
+<footer>
+  <strong>ELQAVIO</strong><br>
+  Useful Tools. Smarter Everyday Solutions.<br>
+  <a href="#">Home</a> |
+  <a href="mailto:contact@elqavio.in">Contact</a><br>
+  © 2026 ELQAVIO. All Rights Reserved.
+</footer>
+
+<script>
+function searchItems() {
+  const query = document.getElementById("searchInput").value.toLowerCase().trim();
+  const cards = document.querySelectorAll(".card");
+  cards.forEach(card => {
+    card.style.display = card.innerText.toLowerCase().includes(query) ||
+      (card.dataset.search || "").includes(query) ? "" : "none";
+  });
+  document.getElementById("categories").scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("searchInput").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") searchItems();
+});
+</script>
+
+</body>
+</html>
