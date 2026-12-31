@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Page Rotator - ELQAVIO</title>
+<meta name="description" content="Rotate PDF pages online for free. Rotate all pages or selected pages and download your PDF.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#243b53}
+header{background:#173b68;color:white;padding:18px;text-align:center}
+header h2{margin:0}
+.container{max-width:650px;margin:25px auto;padding:20px}
+.card{background:white;padding:22px;border-radius:14px;box-shadow:0 3px 15px #00000012}
+h1{font-size:25px;margin-top:0;color:#173b68}
+p{line-height:1.6;color:#526477}
+input,select,button{width:100%;padding:13px;margin:9px 0;border-radius:8px;font-size:16px}
+input,select{border:1px solid #ccd6e0;background:white}
+button{border:0;background:#087e8b;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.back{display:inline-block;margin-bottom:15px;color:#087e8b;text-decoration:none;font-weight:bold}
+.note{background:#eaf5f5;padding:12px;border-radius:8px;font-size:14px}
+#status{margin-top:14px;font-weight:bold;overflow-wrap:anywhere}
+footer{text-align:center;padding:20px;color:#65758b;font-size:13px}
+</style>
+</head>
+<body>
+<header><h2>ELQAVIO</h2></header>
+
+<div class="container">
+<a class="back" href="index.html">← Back to Home</a>
+
+<div class="card">
+<h1>PDF Page Rotator</h1>
+<p>Rotate all PDF pages or selected pages and download your corrected PDF.</p>
+
+<div class="note">
+Your PDF is processed locally in your browser. It is not uploaded to our server.
+</div>
+
+<label><b>Select PDF File</b></label>
+<input type="file" id="pdfFile" accept="application/pdf">
+
+<label><b>Pages to Rotate</b></label>
+<select id="pageMode">
+<option value="all">All Pages</option>
+<option value="selected">Selected Pages Only</option>
+</select>
+
+<input type="text" id="pages" placeholder="Example: 1,3,5-8" style="display:none">
+
+<label><b>Rotation Angle</b></label>
+<select id="angle">
+<option value="90">90° Clockwise</option>
+<option value="180">180°</option>
+<option value="270">270° Clockwise</option>
+</select>
+
+<button id="rotateBtn" disabled>Rotate PDF</button>
+
+<p id="status">Select a PDF file to begin.</p>
+</div>
+</div>
+
+<footer>© 2026 ELQAVIO. All rights reserved.</footer>
+
+<script>
+const fileInput=document.getElementById("pdfFile");
+const mode=document.getElementById("pageMode");
+const pagesInput=document.getElementById("pages");
+const rotateBtn=document.getElementById("rotateBtn");
+const statusBox=document.getElementById("status");
+
+mode.addEventListener("change",()=>{
+pagesInput.style.display=mode.value==="selected"?"block":"none";
+});
+
+fileInput.addEventListener("change",()=>{
+rotateBtn.disabled=!fileInput.files.length;
+statusBox.textContent=fileInput.files.length
+?"PDF selected. Ready to rotate."
+:"Select a PDF file to begin.";
+});
+
+function parsePages(text,total){
+const result=new Set();
+const parts=text.split(",");
+for(const part of parts){
+const item=part.trim();
+if(!item)continue;
+const match=item.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+if(!match)throw new Error("Invalid page format. Use 1,3,5-8.");
+const start=Number(match[1]);
+const end=match[2]?Number(match[2]):start;
+if(start<1||end<start||end>total)
+throw new Error("Page numbers must be between 1 and "+total+".");
+for(let i=start;i<=end;i++)result.add(i-1);
+}
+if(!result.size)throw new Error("Enter at least one page number.");
+return result;
+}
+
+rotateBtn.addEventListener("click",async()=>{
+if(!window.PDFLib){
+statusBox.textContent="PDF library could not load. Check your internet connection and refresh.";
+return;
+}
+const file=fileInput.files[0];
+if(!file)return;
+
+rotateBtn.disabled=true;
+statusBox.textContent="Rotating PDF. Please wait...";
+
+try{
+const bytes=await file.arrayBuffer();
+const pdfDoc=await PDFLib.PDFDocument.load(bytes);
+const pdfPages=pdfDoc.getPages();
+const total=pdfPages.length;
+const angle=Number(document.getElementById("angle").value);
+let targets;
+
+if(mode.value==="all"){
+targets=pdfPages.map((_,i)=>i);
+}else{
+targets=[...parsePages(pagesInput.value,total)];
+}
+
+for(const index of targets){
+const page=pdfPages[index];
+const current=page.getRotation().angle;
+page.setRotation(PDFLib.degrees((current+angle)%360));
+}
+
+const output=await pdfDoc.save();
+const blob=new Blob([output],{type:"application/pdf"});
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;
+link.download="elqavio-rotated.pdf";
+document.body.appendChild(link);
+link.click();
+link.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+statusBox.textContent="Success! Rotated "+targets.length+" page(s). Your PDF has been downloaded.";
+}catch(error){
+statusBox.textContent="Error: "+error.message;
+}finally{
+rotateBtn.disabled=false;
+}
+});
+</script>
+</body>
+</html>
