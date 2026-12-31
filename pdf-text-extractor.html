@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Text Extractor - ELQAVIO</title>
+<meta name="description" content="Extract text from PDF files and download it as a TXT file for free.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f4f8fc;color:#173b68}
+.container{max-width:700px;margin:25px auto;background:#fff;padding:24px;border-radius:14px;box-shadow:0 3px 15px rgba(0,0,0,.07)}
+h1{font-size:25px;margin-top:0}
+p{color:#52677f;line-height:1.5}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input,textarea{width:100%;padding:12px;border:1px solid #ccd7e3;border-radius:8px;font-size:16px;background:#fff}
+textarea{min-height:220px;resize:vertical;line-height:1.5}
+button{width:100%;padding:13px;margin-top:15px;border:0;border-radius:8px;background:#087e8b;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+#status{margin-top:15px;padding:12px;border-radius:8px;background:#f4f8fc;white-space:pre-wrap}
+.back{display:inline-block;margin-bottom:18px;color:#087e8b;text-decoration:none;font-weight:bold}
+.note{font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Back to Home</a>
+<h1>📄 PDF Text Extractor</h1>
+<p>Extract selectable text from your PDF file and download it as a TXT document.</p>
+
+<label for="pdfFile">Choose PDF File</label>
+<input type="file" id="pdfFile" accept="application/pdf">
+
+<button id="extractBtn" onclick="extractText()">Extract Text</button>
+
+<label for="result">Extracted Text</label>
+<textarea id="result" placeholder="Your extracted text will appear here..." readonly></textarea>
+
+<button id="downloadBtn" onclick="downloadText()" disabled>Download TXT File</button>
+
+<div id="status">Choose a PDF file to get started.</div>
+<p class="note">Your PDF is processed locally in your browser. Scanned PDFs containing only images may require OCR and may not produce text.</p>
+</div>
+
+<script>
+if(window.pdfjsLib){
+ pdfjsLib.GlobalWorkerOptions.workerSrc=
+ "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+async function extractText(){
+ const fileInput=document.getElementById("pdfFile");
+ const result=document.getElementById("result");
+ const status=document.getElementById("status");
+ const button=document.getElementById("extractBtn");
+ const downloadBtn=document.getElementById("downloadBtn");
+
+ result.value="";
+ downloadBtn.disabled=true;
+
+ if(!fileInput.files.length){
+  status.textContent="Please choose a PDF file.";
+  return;
+ }
+
+ if(!window.pdfjsLib){
+  status.textContent="PDF library could not load. Please check your internet connection and try again.";
+  return;
+ }
+
+ button.disabled=true;
+ status.textContent="Extracting text. Please wait...";
+
+ try{
+  const file=fileInput.files[0];
+  const bytes=await file.arrayBuffer();
+  const loadingTask=pdfjsLib.getDocument({data:new Uint8Array(bytes)});
+  const pdf=await loadingTask.promise;
+
+  let fullText="";
+
+  for(let i=1;i<=pdf.numPages;i++){
+   status.textContent="Extracting page "+i+" of "+pdf.numPages+"...";
+
+   const page=await pdf.getPage(i);
+   const content=await page.getTextContent();
+
+   const lines=[];
+   let currentLine="";
+   let previousY=null;
+
+   for(const item of content.items){
+    if(!item.str) continue;
+
+    const y=item.transform ? item.transform[5] : null;
+
+    if(previousY!==null && y!==null && Math.abs(y-previousY)>3){
+     if(currentLine.trim()) lines.push(currentLine.trim());
+     currentLine="";
+    }
+
+    currentLine+=item.str;
+
+    if(item.hasEOL){
+     if(currentLine.trim()) lines.push(currentLine.trim());
+     currentLine="";
+    }
+
+    previousY=y;
+   }
+
+   if(currentLine.trim()) lines.push(currentLine.trim());
+
+   fullText+="\n\n--- Page "+i+" ---\n\n";
+   fullText+=lines.join("\n");
+  }
+
+  if(!fullText.trim()){
+   status.textContent="No selectable text found. This PDF may contain scanned images only.";
+   return;
+  }
+
+  result.value=fullText;
+  downloadBtn.disabled=false;
+  status.textContent="Success! Text extracted from "+pdf.numPages+" PDF page(s).";
+
+ }catch(error){
+  console.error(error);
+  status.textContent="Could not read this PDF. It may be password-protected or invalid.";
+ }finally{
+  button.disabled=false;
+ }
+}
+
+function downloadText(){
+ const text=document.getElementById("result").value;
+
+ if(!text.trim()) return;
+
+ const blob=new Blob(["\uFEFF"+text],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+
+ link.href=url;
+ link.download="extracted-pdf-text.txt";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+</script>
+</body>
+</html>
