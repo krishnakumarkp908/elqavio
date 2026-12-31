@@ -4,58 +4,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PDF to JPG & PNG Converter - ELQAVIO</title>
-<meta name="description" content="Convert PDF pages into JPG or PNG images online for free.">
+<title>PDF to JPG & PNG - ELQAVIO</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#243b53}
-header{background:#173b68;color:white;padding:18px;text-align:center}
-header h2{margin:0}
-.container{max-width:650px;margin:25px auto;padding:20px}
-.card{background:white;padding:22px;border-radius:14px;box-shadow:0 3px 15px #00000012}
-h1{font-size:25px;margin-top:0;color:#173b68}
-p{line-height:1.6;color:#526477}
-label{display:block;margin-top:15px;font-weight:bold}
-input,select,button{width:100%;padding:13px;margin:9px 0;border-radius:8px;font-size:16px}
-input,select{border:1px solid #ccd6e0;background:white}
-button{border:0;background:#087e8b;color:white;font-weight:bold;cursor:pointer}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#173b68;padding:18px}
+.container{max-width:750px;margin:25px auto;background:#fff;padding:22px;border-radius:14px;box-shadow:0 3px 15px #0000000d}
+h1{text-align:center;font-size:25px;margin:8px 0 12px}
+p{text-align:center;color:#52657b;line-height:1.5}
+label{display:block;font-weight:bold;margin:18px 0 8px}
+input,select,button{width:100%;padding:13px;border:1px solid #ccd8e5;border-radius:8px;font-size:16px;background:white}
+button{background:#087e8b;color:white;border:0;font-weight:bold;cursor:pointer;margin-top:18px}
 button:disabled{opacity:.5;cursor:not-allowed}
-.back{display:inline-block;margin-bottom:15px;color:#087e8b;text-decoration:none;font-weight:bold}
-.note{background:#eaf5f5;padding:12px;border-radius:8px;font-size:14px}
+.back{display:inline-block;text-decoration:none;color:#087e8b;font-weight:bold;margin-bottom:12px}
+#status{margin-top:15px;text-align:center;font-weight:bold;color:#087e8b}
 #results{margin-top:20px}
-.page{background:#f4f8fc;border:1px solid #dce6ef;border-radius:10px;padding:12px;margin:12px 0}
-.page img{display:block;max-width:100%;max-height:300px;margin:10px auto;border-radius:5px}
-.download{display:block;text-align:center;background:#087e8b;color:white;text-decoration:none;padding:11px;border-radius:8px;margin-top:10px;font-weight:bold}
-#status{margin-top:15px;font-weight:bold;overflow-wrap:anywhere}
-footer{text-align:center;padding:20px;color:#65758b;font-size:13px}
+.page{border:1px solid #e1e8f0;border-radius:10px;padding:12px;margin:15px 0;text-align:center}
+.page canvas{max-width:100%;height:auto;border:1px solid #ddd}
+.download{display:block;text-decoration:none;background:#173b68;color:white;padding:12px;border-radius:8px;margin-top:10px;font-weight:bold}
 </style>
 </head>
 <body>
-
-<header><h2>ELQAVIO</h2></header>
-
 <div class="container">
 <a class="back" href="index.html">← Back to Home</a>
+<h1>PDF to JPG & PNG</h1>
+<p>Convert PDF pages into JPG or PNG images easily.</p>
 
-<div class="card">
-<h1>🖼️ PDF to JPG & PNG</h1>
-<p>Convert PDF pages into high-quality JPG or PNG images.</p>
-
-<div class="note">
-Your PDF is processed locally in your browser. It is not uploaded to our server.
-</div>
-
-<label>Select PDF File</label>
+<label for="pdfFile">Select PDF File</label>
 <input type="file" id="pdfFile" accept="application/pdf">
 
-<label>Image Format</label>
+<label for="format">Image Format</label>
 <select id="format">
 <option value="image/jpeg">JPG</option>
 <option value="image/png">PNG</option>
 </select>
 
-<label>Image Quality / Resolution</label>
+<label for="quality">Image Resolution</label>
 <select id="quality">
 <option value="1">Standard (1x)</option>
 <option value="1.5" selected>High (1.5x)</option>
@@ -63,106 +47,95 @@ Your PDF is processed locally in your browser. It is not uploaded to our server.
 </select>
 
 <button id="convertBtn" disabled>Convert PDF to Images</button>
-
-<p id="status">Select a PDF file to begin.</p>
+<div id="status">Select a PDF file to begin.</div>
 <div id="results"></div>
 </div>
-</div>
-
-<footer>© 2026 ELQAVIO. All rights reserved.</footer>
 
 <script>
-const fileInput=document.getElementById("pdfFile");
-const formatInput=document.getElementById("format");
-const qualityInput=document.getElementById("quality");
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const pdfFile=document.getElementById("pdfFile");
+const format=document.getElementById("format");
+const quality=document.getElementById("quality");
 const convertBtn=document.getElementById("convertBtn");
 const statusBox=document.getElementById("status");
 const results=document.getElementById("results");
 
-if(window.pdfjsLib){
-pdfjsLib.GlobalWorkerOptions.workerSrc=
-"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-}
-
-fileInput.addEventListener("change",()=>{
-convertBtn.disabled=!fileInput.files.length;
-results.innerHTML="";
-statusBox.textContent=fileInput.files.length
-?"PDF selected. Ready to convert."
-:"Select a PDF file to begin.";
+pdfFile.addEventListener("change",()=>{
+  results.innerHTML="";
+  if(pdfFile.files.length){
+    convertBtn.disabled=false;
+    statusBox.textContent="PDF selected. Ready to convert.";
+  }else{
+    convertBtn.disabled=true;
+    statusBox.textContent="Select a PDF file to begin.";
+  }
 });
 
 convertBtn.addEventListener("click",async()=>{
-if(!window.pdfjsLib){
-statusBox.textContent="PDF library could not load. Check your internet connection and refresh.";
-return;
-}
+  const file=pdfFile.files[0];
+  if(!file)return;
 
-const file=fileInput.files[0];
-if(!file)return;
+  convertBtn.disabled=true;
+  results.innerHTML="";
+  statusBox.textContent="Loading PDF...";
 
-convertBtn.disabled=true;
-results.innerHTML="";
+  try{
+    const buffer=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buffer)}).promise;
+    const scale=Number(quality.value);
+    const mime=format.value;
+    const extension=mime==="image/png"?"png":"jpg";
 
-try{
-statusBox.textContent="Loading PDF...";
+    for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
+      statusBox.textContent="Converting page "+pageNumber+" of "+pdf.numPages+"...";
 
-const data=await file.arrayBuffer();
-const pdf=await pdfjsLib.getDocument({data}).promise;
-const total=pdf.numPages;
-const scale=Number(qualityInput.value);
-const mime=formatInput.value;
-const extension=mime==="image/png"?"png":"jpg";
+      const page=await pdf.getPage(pageNumber);
+      const viewport=page.getViewport({scale:scale});
+      const canvas=document.createElement("canvas");
+      const context=canvas.getContext("2d");
 
-for(let i=1;i<=total;i++){
-statusBox.textContent="Converting page "+i+" of "+total+"...";
+      canvas.width=viewport.width;
+      canvas.height=viewport.height;
 
-const page=await pdf.getPage(i);
-const viewport=page.getViewport({scale});
-const canvas=document.createElement("canvas");
-const ctx=canvas.getContext("2d");
+      await page.render({
+        canvasContext:context,
+        viewport:viewport
+      }).promise;
 
-canvas.width=Math.ceil(viewport.width);
-canvas.height=Math.ceil(viewport.height);
+      const imageData=canvas.toDataURL(mime,0.92);
 
-await page.render({canvasContext:ctx,viewport}).promise;
+      const pageBox=document.createElement("div");
+      pageBox.className="page";
 
-const blob=await new Promise(resolve=>{
-canvas.toBlob(resolve,mime,mime==="image/jpeg"?0.92:undefined);
-});
+      const heading=document.createElement("h3");
+      heading.textContent="Page "+pageNumber;
 
-if(!blob)throw new Error("Could not create image for page "+i);
+      const img=document.createElement("img");
+      img.src=imageData;
+      img.style.maxWidth="100%";
 
-const url=URL.createObjectURL(blob);
+      const download=document.createElement("a");
+      download.className="download";
+      download.href=imageData;
+      download.download="ELQAVIO-page-"+pageNumber+"."+extension;
+      download.textContent="Download Page "+pageNumber;
 
-const box=document.createElement("div");
-box.className="page";
+      pageBox.appendChild(heading);
+      pageBox.appendChild(img);
+      pageBox.appendChild(download);
+      results.appendChild(pageBox);
+    }
 
-const title=document.createElement("b");
-title.textContent="Page "+i;
-
-const img=document.createElement("img");
-img.src=url;
-img.alt="Page "+i+" preview";
-
-const link=document.createElement("a");
-link.href=url;
-link.download="elqavio-page-"+i+"."+extension;
-link.className="download";
-link.textContent="Download Page "+i+" ("+extension.toUpperCase()+")";
-
-box.append(title,img,link);
-results.appendChild(box);
-}
-
-statusBox.textContent="Success! All "+total+" pages converted to "+extension.toUpperCase()+".";
-}catch(error){
-statusBox.textContent="Error: "+error.message;
-}finally{
-convertBtn.disabled=false;
-}
+    statusBox.textContent="Success! All "+pdf.numPages+" pages converted.";
+  }catch(error){
+    console.error(error);
+    statusBox.textContent="Conversion failed. Please check your PDF file and try again.";
+  }finally{
+    convertBtn.disabled=false;
+  }
 });
 </script>
-
 </body>
 </html>
