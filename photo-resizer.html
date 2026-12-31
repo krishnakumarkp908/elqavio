@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Photo Resizer - ELQAVIO</title>
+<title>Photo Resizer & Image Converter - ELQAVIO</title>
+<meta name="description" content="Resize images and convert JPG, PNG and WebP formats online for free.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#24364b}
@@ -27,6 +28,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .back{text-align:center;margin:25px}
 .back a{color:#087e8b;text-decoration:none;font-weight:bold}
 footer{text-align:center;padding:25px;color:#66758a;font-size:13px}
+.muted{color:#66758a;font-size:13px;line-height:1.5}
 @media(max-width:450px){.container{padding:14px;margin:20px auto}.panel{padding:16px}}
 </style>
 </head>
@@ -36,12 +38,19 @@ footer{text-align:center;padding:25px;color:#66758a;font-size:13px}
 </header>
 
 <div class="container">
-<h1>Photo Resizer</h1>
-<p class="intro">Resize your images easily. Upload a photo, enter the dimensions and download your resized image.</p>
+<h1>Photo Resizer & Converter</h1>
+<p class="intro">Resize images or convert JPG, PNG and WebP formats easily.</p>
 
 <div class="panel">
+
 <label for="photo">Choose your photo</label>
 <input type="file" id="photo" accept="image/*">
+
+<label for="mode">Choose Operation</label>
+<select id="mode">
+<option value="resize">Resize Image</option>
+<option value="convert">Convert Format Only (Keep Original Size)</option>
+</select>
 
 <div class="dimensions">
 <div>
@@ -59,18 +68,21 @@ footer{text-align:center;padding:25px;color:#66758a;font-size:13px}
 <label for="ratio">Maintain original aspect ratio</label>
 </div>
 
-<label for="format">Output format</label>
+<label for="format">Output Format</label>
 <select id="format">
 <option value="image/jpeg">JPG</option>
 <option value="image/png">PNG</option>
+<option value="image/webp">WebP</option>
 </select>
 
 <img id="preview" alt="Image preview">
 
 <p id="message">Select an image to get started.</p>
 
-<button id="resize" disabled>Resize Photo</button>
+<button id="resize" disabled>Process Image</button>
 <button id="download" disabled>Download Image</button>
+
+<p class="muted">Your images are processed locally in your browser. They are not uploaded to our server. WebP support depends on your browser.</p>
 </div>
 
 <div class="back">
@@ -81,103 +93,187 @@ footer{text-align:center;padding:25px;color:#66758a;font-size:13px}
 <footer>© 2026 ELQAVIO. All Rights Reserved.</footer>
 
 <script>
-const photo = document.getElementById("photo");
-const widthInput = document.getElementById("width");
-const heightInput = document.getElementById("height");
-const ratio = document.getElementById("ratio");
-const format = document.getElementById("format");
-const preview = document.getElementById("preview");
-const message = document.getElementById("message");
-const resizeBtn = document.getElementById("resize");
-const downloadBtn = document.getElementById("download");
+const photo=document.getElementById("photo");
+const widthInput=document.getElementById("width");
+const heightInput=document.getElementById("height");
+const ratio=document.getElementById("ratio");
+const format=document.getElementById("format");
+const mode=document.getElementById("mode");
+const preview=document.getElementById("preview");
+const message=document.getElementById("message");
+const processBtn=document.getElementById("resize");
+const downloadBtn=document.getElementById("download");
 
-let originalImage = new Image();
-let originalWidth = 0;
-let originalHeight = 0;
-let resizedUrl = null;
+let originalImage=new Image();
+let originalWidth=0;
+let originalHeight=0;
+let outputUrl=null;
+let originalName="image";
 
-photo.addEventListener("change", function(){
- const file = this.files[0];
- if(!file) return;
+function clearOutput(){
+ if(outputUrl){
+  URL.revokeObjectURL(outputUrl);
+  outputUrl=null;
+ }
+ downloadBtn.disabled=true;
+}
+
+function updateMode(){
+ const converting=mode.value==="convert";
+ widthInput.disabled=converting;
+ heightInput.disabled=converting;
+ ratio.disabled=converting;
+
+ if(converting){
+  message.textContent=originalWidth
+   ?"Format conversion selected. Original dimensions will be kept."
+   :"Select an image to get started.";
+ }
+}
+
+mode.addEventListener("change",updateMode);
+
+photo.addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ clearOutput();
 
  if(!file.type.startsWith("image/")){
-  message.textContent = "Please select a valid image.";
+  message.textContent="Please select a valid image.";
+  processBtn.disabled=true;
   return;
  }
 
- const reader = new FileReader();
- reader.onload = function(e){
-  originalImage.onload = function(){
-   originalWidth = originalImage.naturalWidth;
-   originalHeight = originalImage.naturalHeight;
-   widthInput.value = originalWidth;
-   heightInput.value = originalHeight;
-   preview.src = e.target.result;
-   preview.style.display = "block";
-   message.textContent = "Original size: "+originalWidth+" × "+originalHeight+" px";
-   resizeBtn.disabled = false;
-   downloadBtn.disabled = true;
+ originalName=file.name.replace(/\.[^/.]+$/,"");
+
+ const reader=new FileReader();
+
+ reader.onload=function(e){
+  originalImage.onload=function(){
+   originalWidth=originalImage.naturalWidth;
+   originalHeight=originalImage.naturalHeight;
+
+   widthInput.value=originalWidth;
+   heightInput.value=originalHeight;
+
+   preview.src=e.target.result;
+   preview.style.display="block";
+
+   message.textContent="Original size: "+originalWidth+" × "+originalHeight+" px";
+   processBtn.disabled=false;
+   updateMode();
   };
-  originalImage.src = e.target.result;
+
+  originalImage.onerror=function(){
+   message.textContent="Could not load this image.";
+   processBtn.disabled=true;
+  };
+
+  originalImage.src=e.target.result;
  };
+
+ reader.onerror=function(){
+  message.textContent="Could not read this image.";
+ };
+
  reader.readAsDataURL(file);
 });
 
-widthInput.addEventListener("input", function(){
- if(ratio.checked && originalWidth){
-  const w = Number(widthInput.value);
-  heightInput.value = w > 0 ? Math.round(w*originalHeight/originalWidth) : "";
+widthInput.addEventListener("input",function(){
+ if(ratio.checked&&originalWidth){
+  const w=Number(widthInput.value);
+  heightInput.value=w>0?Math.round(w*originalHeight/originalWidth):"";
  }
 });
 
-heightInput.addEventListener("input", function(){
- if(ratio.checked && originalHeight){
-  const h = Number(heightInput.value);
-  widthInput.value = h > 0 ? Math.round(h*originalWidth/originalHeight) : "";
+heightInput.addEventListener("input",function(){
+ if(ratio.checked&&originalHeight){
+  const h=Number(heightInput.value);
+  widthInput.value=h>0?Math.round(h*originalWidth/originalHeight):"";
  }
 });
 
-resizeBtn.addEventListener("click", function(){
- const w = Number(widthInput.value);
- const h = Number(heightInput.value);
-
- if(!originalWidth || !w || !h || w<1 || h<1 || w>10000 || h>10000){
-  message.textContent = "Enter valid width and height (1–10000 px).";
+processBtn.addEventListener("click",function(){
+ if(!originalWidth||!originalHeight){
+  message.textContent="Please choose an image first.";
   return;
  }
 
- const canvas = document.createElement("canvas");
- canvas.width = w;
- canvas.height = h;
- const ctx = canvas.getContext("2d");
+ let w=originalWidth;
+ let h=originalHeight;
 
- if(format.value === "image/jpeg"){
-  ctx.fillStyle = "#ffffff";
+ if(mode.value==="resize"){
+  w=Number(widthInput.value);
+  h=Number(heightInput.value);
+
+  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>10000||h>10000){
+   message.textContent="Enter valid width and height (1–10000 px).";
+   return;
+  }
+ }
+
+ const canvas=document.createElement("canvas");
+ canvas.width=w;
+ canvas.height=h;
+
+ const ctx=canvas.getContext("2d");
+
+ if(!ctx){
+  message.textContent="Your browser could not process this image.";
+  return;
+ }
+
+ if(format.value==="image/jpeg"){
+  ctx.fillStyle="#ffffff";
   ctx.fillRect(0,0,w,h);
  }
 
  ctx.drawImage(originalImage,0,0,w,h);
 
+ processBtn.disabled=true;
+ message.textContent="Processing image. Please wait...";
+
  canvas.toBlob(function(blob){
+  processBtn.disabled=false;
+
   if(!blob){
-   message.textContent = "Could not resize this image. Please try another.";
+   message.textContent="Could not process this image.";
    return;
   }
-  if(resizedUrl) URL.revokeObjectURL(resizedUrl);
-  resizedUrl = URL.createObjectURL(blob);
-  preview.src = resizedUrl;
-  message.textContent = "Done! New size: "+w+" × "+h+" px";
-  downloadBtn.disabled = false;
+
+  if(blob.type!==format.value){
+   message.textContent="This browser does not support the selected output format. Please choose another format.";
+   return;
+  }
+
+  clearOutput();
+
+  outputUrl=URL.createObjectURL(blob);
+  preview.src=outputUrl;
+  downloadBtn.disabled=false;
+
+  const formatName=format.value==="image/jpeg"?"JPG":
+   format.value==="image/png"?"PNG":"WebP";
+
+  message.textContent="Success! "+formatName+" image ready. Dimensions: "+w+" × "+h+" px";
+
  },format.value,0.92);
 });
 
 downloadBtn.addEventListener("click",function(){
- if(!resizedUrl) return;
- const link = document.createElement("a");
- link.href = resizedUrl;
- link.download = "elqavio-resized."+(format.value === "image/png" ? "png" : "jpg");
+ if(!outputUrl)return;
+
+ const extension=format.value==="image/jpeg"?"jpg":
+  format.value==="image/png"?"png":"webp";
+
+ const link=document.createElement("a");
+ link.href=outputUrl;
+ link.download=originalName+"-elqavio."+extension;
  link.click();
 });
+
+updateMode();
 </script>
 </body>
 </html>
