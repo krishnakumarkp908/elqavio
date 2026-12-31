@@ -1,0 +1,550 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Split PDF files online for free. Extract selected pages from a PDF using ELQAVIO PDF Splitter.">
+<title>PDF Splitter - ELQAVIO</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f4f7fb;
+  color:#24344d;
+}
+
+header{
+  background:#142b4a;
+  color:white;
+  padding:22px 15px;
+  text-align:center;
+}
+
+header h1{
+  margin:0;
+  font-size:27px;
+}
+
+header p{
+  margin:8px 0 0;
+  color:#d7e3f2;
+  font-size:14px;
+}
+
+.container{
+  max-width:760px;
+  margin:30px auto;
+  padding:15px;
+}
+
+.card{
+  background:white;
+  padding:25px;
+  border-radius:16px;
+  box-shadow:0 5px 22px rgba(0,0,0,.07);
+}
+
+h2{
+  margin:0 0 12px;
+  font-size:24px;
+  color:#173b68;
+}
+
+.desc{
+  color:#65758b;
+  line-height:1.6;
+  font-size:15px;
+}
+
+.upload{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:100%;
+  border:2px dashed #9aafca;
+  border-radius:13px;
+  padding:28px 15px;
+  text-align:center;
+  background:#f8fbff;
+  cursor:pointer;
+  margin:22px 0;
+}
+
+.upload .icon{
+  font-size:42px;
+  line-height:1.2;
+}
+
+.upload strong{
+  font-size:17px;
+}
+
+.upload-text{
+  color:#65758b;
+  font-size:14px;
+  line-height:1.5;
+}
+
+.upload input{
+  display:none;
+}
+
+.btn{
+  display:inline-block;
+  border:0;
+  padding:13px 20px;
+  border-radius:9px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  text-align:center;
+}
+
+.secondary{
+  background:#e8eef6;
+  color:#263c59;
+}
+
+.primary{
+  background:#f5c65d;
+  color:#253650;
+}
+
+.split{
+  width:100%;
+  background:#173d69;
+  color:white;
+  margin-top:20px;
+}
+
+.btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.file-info{
+  display:none;
+  padding:14px;
+  background:#f4f7fb;
+  border:1px solid #e4eaf2;
+  border-radius:9px;
+  margin:15px 0;
+  overflow-wrap:anywhere;
+  font-size:14px;
+  line-height:1.6;
+}
+
+.field-label{
+  display:block;
+  font-weight:bold;
+  margin:20px 0 8px;
+  font-size:15px;
+}
+
+.input-box{
+  width:100%;
+  padding:14px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  font-size:16px;
+  outline:none;
+  background:white;
+  color:#24344d;
+}
+
+.input-box:focus{
+  border-color:#087e8b;
+  box-shadow:0 0 0 2px rgba(8,126,139,.12);
+}
+
+.help{
+  font-size:13px;
+  color:#718096;
+  line-height:1.6;
+  margin-top:8px;
+}
+
+.status{
+  display:none;
+  margin-top:15px;
+  padding:13px;
+  border-radius:8px;
+  line-height:1.5;
+  font-size:14px;
+}
+
+.success{
+  background:#e7f7ed;
+  color:#176b39;
+}
+
+.error{
+  background:#fff0f0;
+  color:#b42318;
+}
+
+footer{
+  text-align:center;
+  padding:25px 15px;
+  color:#758399;
+  font-size:13px;
+}
+
+footer a{
+  color:#315d91;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+@media(max-width:500px){
+  .container{
+    margin:15px auto;
+    padding:12px;
+  }
+
+  .card{
+    padding:18px;
+  }
+
+  header h1{
+    font-size:24px;
+  }
+
+  h2{
+    font-size:22px;
+  }
+
+  .upload{
+    padding:25px 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>ELQAVIO</h1>
+  <p>Free Online PDF Tools</p>
+</header>
+
+<main class="container">
+<div class="card">
+
+  <h2>PDF Splitter</h2>
+
+  <p class="desc">
+    Extract selected pages from a PDF file and create a new PDF document.
+    Free, secure and easy to use.
+  </p>
+
+  <label class="upload" for="pdfInput">
+    <div class="icon">📑</div>
+    <strong>Select PDF File</strong>
+    <span class="upload-text">
+      Tap here to upload your PDF document
+    </span>
+    <span class="btn secondary">
+      Choose PDF File
+    </span>
+    <input
+      type="file"
+      id="pdfInput"
+      accept="application/pdf,.pdf"
+    >
+  </label>
+
+  <div id="fileInfo" class="file-info"></div>
+
+  <label class="field-label" for="pageInput">
+    Enter Pages to Extract
+  </label>
+
+  <input
+    type="text"
+    id="pageInput"
+    class="input-box"
+    placeholder="Example: 1,3,5-8"
+    disabled
+  >
+
+  <p class="help">
+    Enter page numbers separated by commas.
+    Use a hyphen for a page range.
+    Example: 1,3,5-8
+  </p>
+
+  <button
+    class="btn split"
+    id="splitBtn"
+    type="button"
+    disabled
+  >
+    Extract Pages
+  </button>
+
+  <div id="status" class="status"></div>
+
+</div>
+</main>
+
+<footer>
+  <p>© 2026 ELQAVIO. All Rights Reserved.</p>
+  <a href="index.html">Back to Home</a>
+</footer>
+
+<script>
+const pdfInput = document.getElementById("pdfInput");
+const fileInfo = document.getElementById("fileInfo");
+const pageInput = document.getElementById("pageInput");
+const splitBtn = document.getElementById("splitBtn");
+const statusBox = document.getElementById("status");
+
+let selectedFile = null;
+let totalPages = 0;
+
+function showStatus(message,type){
+  statusBox.textContent = message;
+  statusBox.className = "status " + type;
+  statusBox.style.display = "block";
+}
+
+function formatSize(bytes){
+  return bytes < 1024 * 1024
+    ? (bytes / 1024).toFixed(1) + " KB"
+    : (bytes / 1024 / 1024).toFixed(2) + " MB";
+}
+
+pdfInput.addEventListener("change",async()=>{
+
+  const file = pdfInput.files[0];
+
+  if(!file) return;
+
+  selectedFile = null;
+  totalPages = 0;
+  pageInput.value = "";
+  pageInput.disabled = true;
+  splitBtn.disabled = true;
+
+  if(
+    file.type !== "application/pdf" &&
+    !file.name.toLowerCase().endsWith(".pdf")
+  ){
+    showStatus("Please select a valid PDF file.","error");
+    pdfInput.value = "";
+    return;
+  }
+
+  if(typeof PDFLib === "undefined"){
+    showStatus(
+      "PDF library could not load. Please check your internet connection.",
+      "error"
+    );
+    return;
+  }
+
+  try{
+
+    showStatus("Reading PDF file...","success");
+
+    const bytes = await file.arrayBuffer();
+    const pdf = await PDFLib.PDFDocument.load(bytes);
+
+    totalPages = pdf.getPageCount();
+    selectedFile = file;
+
+    fileInfo.style.display = "block";
+    fileInfo.textContent =
+      "Selected: " + file.name +
+      " | Size: " + formatSize(file.size) +
+      " | Total pages: " + totalPages;
+
+    pageInput.disabled = false;
+    splitBtn.disabled = false;
+
+    showStatus(
+      "PDF loaded successfully. Enter the page numbers you want to extract.",
+      "success"
+    );
+
+  }catch(error){
+
+    console.error(error);
+
+    selectedFile = null;
+    fileInfo.style.display = "none";
+
+    showStatus(
+      "Unable to read this PDF. It may be damaged or password-protected.",
+      "error"
+    );
+
+  }
+
+});
+
+function getSelectedPages(value){
+
+  const pages = new Set();
+
+  const parts = value.split(",");
+
+  for(const part of parts){
+
+    const item = part.trim();
+
+    if(!item){
+      throw new Error("Please enter valid page numbers.");
+    }
+
+    if(item.includes("-")){
+
+      const range = item.split("-");
+
+      if(range.length !== 2){
+        throw new Error("Invalid page range: " + item);
+      }
+
+      const start = Number(range[0].trim());
+      const end = Number(range[1].trim());
+
+      if(
+        !Number.isInteger(start) ||
+        !Number.isInteger(end) ||
+        start < 1 ||
+        end < 1 ||
+        start > end ||
+        end > totalPages
+      ){
+        throw new Error("Invalid page range: " + item);
+      }
+
+      for(let i = start; i <= end; i++){
+        pages.add(i - 1);
+      }
+
+    }else{
+
+      const page = Number(item);
+
+      if(
+        !Number.isInteger(page) ||
+        page < 1 ||
+        page > totalPages
+      ){
+        throw new Error("Invalid page number: " + item);
+      }
+
+      pages.add(page - 1);
+
+    }
+
+  }
+
+  return Array.from(pages).sort((a,b)=>a-b);
+
+}
+
+splitBtn.addEventListener("click",async()=>{
+
+  if(!selectedFile) return;
+
+  try{
+
+    if(typeof PDFLib === "undefined"){
+      throw new Error("PDF library is not available.");
+    }
+
+    const value = pageInput.value.trim();
+
+    if(!value){
+      throw new Error("Please enter the pages you want to extract.");
+    }
+
+    const selectedPages = getSelectedPages(value);
+
+    if(selectedPages.length === 0){
+      throw new Error("No pages selected.");
+    }
+
+    splitBtn.disabled = true;
+    splitBtn.textContent = "Processing...";
+
+    showStatus(
+      "Please wait. Your new PDF is being created.",
+      "success"
+    );
+
+    const bytes = await selectedFile.arrayBuffer();
+
+    const sourcePdf = await PDFLib.PDFDocument.load(bytes);
+
+    const newPdf = await PDFLib.PDFDocument.create();
+
+    const copiedPages = await newPdf.copyPages(
+      sourcePdf,
+      selectedPages
+    );
+
+    copiedPages.forEach(page=>{
+      newPdf.addPage(page);
+    });
+
+    const outputBytes = await newPdf.save();
+
+    const blob = new Blob(
+      [outputBytes],
+      {type:"application/pdf"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "ELQAVIO-Split-PDF.pdf";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(()=>{
+      URL.revokeObjectURL(url);
+    },10000);
+
+    showStatus(
+      "Success! " + selectedPages.length +
+      " page(s) extracted and downloaded.",
+      "success"
+    );
+
+  }catch(error){
+
+    console.error(error);
+
+    showStatus(
+      error.message || "Unable to split this PDF. Please try again.",
+      "error"
+    );
+
+  }finally{
+
+    splitBtn.disabled = !selectedFile;
+    splitBtn.textContent = "Extract Pages";
+
+  }
+
+});
+</script>
+
+</body>
+</html>
