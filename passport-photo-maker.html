@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport Photo Maker - ELQAVIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#24364b}
+header{background:white;padding:18px;text-align:center;border-bottom:1px solid #e3eaf1}
+.logo{font-size:25px;font-weight:bold;color:#173b68;text-decoration:none}
+.logo span{color:#087e8b}
+.container{max-width:650px;margin:30px auto;padding:18px}
+h1{text-align:center;color:#173b68}
+.intro{text-align:center;color:#66758a;line-height:1.6}
+.panel{background:white;padding:22px;border:1px solid #e1e9f1;border-radius:15px;margin-top:24px}
+label{display:block;font-weight:bold;margin:16px 0 8px}
+input[type=file],select{width:100%;padding:12px;border:1px solid #ccd8e4;border-radius:8px;font-size:16px;background:white}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#087e8b;color:white;font-size:16px;font-weight:bold;margin-top:17px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+#preview{display:none;max-width:100%;max-height:350px;object-fit:contain;margin:20px auto;border:1px solid #ddd}
+#message{text-align:center;color:#087e8b;line-height:1.5}
+.note{background:#f1f8f3;padding:12px;border-radius:8px;font-size:13px;line-height:1.5;color:#456}
+.back{text-align:center;margin:25px}
+.back a{color:#087e8b;text-decoration:none;font-weight:bold}
+footer{text-align:center;padding:25px;color:#66758a;font-size:13px}
+@media(max-width:450px){.container{padding:14px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html">ELQA<span>VIO</span></a>
+</header>
+
+<div class="container">
+<h1>Passport Photo Maker</h1>
+<p class="intro">Create a passport-size photo from your image. Choose a size and download your photo.</p>
+
+<div class="panel">
+<label for="photo">Choose your photo</label>
+<input type="file" id="photo" accept="image/*">
+
+<label for="size">Select photo size</label>
+<select id="size">
+<option value="413,531">35 × 45 mm</option>
+<option value="600,600">2 × 2 inch</option>
+<option value="354,472">3 × 4 cm</option>
+</select>
+
+<img id="preview" alt="Passport photo preview">
+
+<p id="message">Select a photo to get started.</p>
+
+<button id="make" disabled>Create Passport Photo</button>
+<button id="download" disabled>Download JPG</button>
+
+<p class="note">
+Note: The image is center-cropped to fit the selected size. Please check the final photo and the official photo requirements before using it for an application.
+</p>
+</div>
+
+<div class="back">
+<a href="index.html">← Back to ELQAVIO Home</a>
+</div>
+</div>
+
+<footer>© 2026 ELQAVIO. All Rights Reserved.</footer>
+
+<script>
+const photo=document.getElementById("photo");
+const size=document.getElementById("size");
+const preview=document.getElementById("preview");
+const message=document.getElementById("message");
+const make=document.getElementById("make");
+const download=document.getElementById("download");
+
+let img=new Image();
+let outputUrl=null;
+
+photo.addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  message.textContent="Please select a valid image.";
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=function(e){
+  img.onload=function(){
+   preview.src=e.target.result;
+   preview.style.display="block";
+   message.textContent="Photo selected. Choose the required size and create your photo.";
+   make.disabled=false;
+   download.disabled=true;
+  };
+  img.src=e.target.result;
+ };
+ reader.readAsDataURL(file);
+});
+
+make.addEventListener("click",function(){
+ if(!img.naturalWidth)return;
+
+ const dimensions=size.value.split(",").map(Number);
+ const w=dimensions[0],h=dimensions[1];
+
+ const canvas=document.createElement("canvas");
+ canvas.width=w;
+ canvas.height=h;
+ const ctx=canvas.getContext("2d");
+
+ ctx.fillStyle="#ffffff";
+ ctx.fillRect(0,0,w,h);
+
+ const targetRatio=w/h;
+ const imageRatio=img.naturalWidth/img.naturalHeight;
+ let sx=0,sy=0,sw=img.naturalWidth,sh=img.naturalHeight;
+
+ if(imageRatio>targetRatio){
+  sw=img.naturalHeight*targetRatio;
+  sx=(img.naturalWidth-sw)/2;
+ }else{
+  sh=img.naturalWidth/targetRatio;
+  sy=(img.naturalHeight-sh)/2;
+ }
+
+ ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+
+ canvas.toBlob(function(blob){
+  if(!blob){
+   message.textContent="Could not create photo. Please try again.";
+   return;
+  }
+  if(outputUrl)URL.revokeObjectURL(outputUrl);
+  outputUrl=URL.createObjectURL(blob);
+  preview.src=outputUrl;
+  message.textContent="Passport photo created: "+w+" × "+h+" pixels.";
+  download.disabled=false;
+ },"image/jpeg",0.95);
+});
+
+download.addEventListener("click",function(){
+ if(!outputUrl)return;
+ const a=document.createElement("a");
+ a.href=outputUrl;
+ a.download="elqavio-passport-photo.jpg";
+ a.click();
+});
+</script>
+</body>
+</html>
