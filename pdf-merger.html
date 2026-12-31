@@ -4,117 +4,276 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Merge multiple PDF files into one PDF document online for free with ELQAVIO PDF Merger.">
+
+<meta name="description" content="Merge multiple PDF files into one PDF document online for free with ELQAVIO.">
+
 <title>PDF Merger - ELQAVIO</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 
 <style>
-*{box-sizing:border-box}
+*{
+  box-sizing:border-box;
+}
+
 body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#f4f7fb;
-color:#24344d;
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f4f7fb;
+  color:#24344d;
 }
+
 header{
-background:#142b4a;
-color:white;
-padding:20px 15px;
-text-align:center;
+  background:#142b4a;
+  color:white;
+  padding:22px 15px;
+  text-align:center;
 }
-header h1{margin:0;font-size:27px}
-header p{margin:8px 0 0;color:#d7e3f2}
+
+header h1{
+  margin:0;
+  font-size:27px;
+}
+
+header p{
+  margin:8px 0 0;
+  color:#d7e3f2;
+  font-size:14px;
+}
+
 .container{
-max-width:760px;
-margin:35px auto;
-padding:20px;
+  max-width:760px;
+  margin:30px auto;
+  padding:15px;
 }
+
 .card{
-background:white;
-padding:25px;
-border-radius:16px;
-box-shadow:0 5px 22px rgba(0,0,0,.07);
+  background:white;
+  padding:25px;
+  border-radius:16px;
+  box-shadow:0 5px 22px rgba(0,0,0,.07);
 }
-h2{margin-top:0;font-size:23px}
-.desc{color:#65758b;line-height:1.6}
+
+h2{
+  margin:0 0 12px;
+  font-size:24px;
+  color:#173b68;
+}
+
+.desc{
+  color:#65758b;
+  line-height:1.6;
+  font-size:15px;
+}
+
 .upload{
-border:2px dashed #9aafca;
-border-radius:13px;
-padding:35px 15px;
-text-align:center;
-background:#f8fbff;
-cursor:pointer;
-margin:22px 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:100%;
+  border:2px dashed #9aafca;
+  border-radius:13px;
+  padding:28px 15px;
+  text-align:center;
+  background:#f8fbff;
+  cursor:pointer;
+  margin:22px 0;
 }
-.upload .icon{font-size:42px}
-.upload strong{display:block;margin:12px 0}
-.upload input{display:none}
+
+.upload .icon{
+  font-size:42px;
+  line-height:1.2;
+}
+
+.upload strong{
+  display:block;
+  margin:0;
+  font-size:17px;
+}
+
+.upload-text{
+  display:block;
+  line-height:1.5;
+  color:#65758b;
+  font-size:14px;
+}
+
+.upload input{
+  display:none;
+}
+
 .btn{
-border:0;
-padding:13px 20px;
-border-radius:9px;
-font-size:15px;
-font-weight:bold;
-cursor:pointer;
+  display:inline-block;
+  border:0;
+  padding:13px 20px;
+  border-radius:9px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  text-align:center;
 }
-.primary{background:#f5c65d;color:#253650}
-.secondary{background:#e8eef6;color:#263c59}
+
+.primary{
+  background:#f5c65d;
+  color:#253650;
+}
+
+.secondary{
+  background:#e8eef6;
+  color:#263c59;
+}
+
+.choose-btn{
+  margin-top:4px;
+}
+
 .merge{
-width:100%;
-background:#173d69;
-color:white;
-margin-top:20px;
+  width:100%;
+  background:#173d69;
+  color:white;
+  margin-top:20px;
 }
-.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
 .file{
-display:flex;
-align-items:center;
-gap:10px;
-padding:13px;
-background:#f4f7fb;
-border-radius:9px;
-margin:10px 0;
-border:1px solid #e4eaf2;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:13px;
+  background:#f4f7fb;
+  border-radius:9px;
+  margin:10px 0;
+  border:1px solid #e4eaf2;
 }
-.file-info{flex:1;min-width:0}
+
+.file-info{
+  flex:1;
+  min-width:0;
+}
+
 .file-name{
-font-weight:bold;
-overflow-wrap:anywhere;
-font-size:14px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+  font-size:14px;
 }
-.file-size{font-size:12px;color:#718096;margin-top:5px}
-.actions{display:flex;gap:5px}
+
+.file-size{
+  font-size:12px;
+  color:#718096;
+  margin-top:5px;
+}
+
+.actions{
+  display:flex;
+  gap:5px;
+  flex-shrink:0;
+}
+
 .actions button{
-border:0;
-background:#e2eaf4;
-border-radius:6px;
-padding:8px;
-cursor:pointer;
+  border:0;
+  background:#e2eaf4;
+  border-radius:6px;
+  padding:8px;
+  cursor:pointer;
+  font-size:15px;
 }
-.remove{color:#d33}
+
+.actions button:disabled{
+  opacity:.35;
+  cursor:not-allowed;
+}
+
+.remove{
+  color:#d33;
+}
+
+#fileSection h3{
+  font-size:17px;
+  margin-bottom:12px;
+}
+
 .status{
-margin-top:15px;
-padding:12px;
-border-radius:8px;
-display:none;
-line-height:1.5;
+  margin-top:15px;
+  padding:13px;
+  border-radius:8px;
+  display:none;
+  line-height:1.5;
+  font-size:14px;
 }
-.success{background:#e7f7ed;color:#176b39}
-.error{background:#fff0f0;color:#b42318}
+
+.success{
+  background:#e7f7ed;
+  color:#176b39;
+}
+
+.error{
+  background:#fff0f0;
+  color:#b42318;
+}
+
 footer{
-text-align:center;
-padding:25px;
-color:#758399;
-font-size:13px;
+  text-align:center;
+  padding:25px 15px;
+  color:#758399;
+  font-size:13px;
 }
-footer a{color:#315d91;text-decoration:none}
+
+footer a{
+  color:#315d91;
+  text-decoration:none;
+  font-weight:bold;
+}
+
 @media(max-width:500px){
-.container{margin:15px auto;padding:12px}
-.card{padding:18px}
-header h1{font-size:23px}
-.file{gap:6px}
-.actions button{padding:7px}
+
+  .container{
+    margin:15px auto;
+    padding:12px;
+  }
+
+  .card{
+    padding:18px;
+  }
+
+  header h1{
+    font-size:24px;
+  }
+
+  h2{
+    font-size:22px;
+  }
+
+  .upload{
+    padding:25px 12px;
+    gap:11px;
+  }
+
+  .upload-text{
+    font-size:13px;
+  }
+
+  .file{
+    gap:6px;
+    padding:11px 8px;
+  }
+
+  .actions{
+    gap:4px;
+  }
+
+  .actions button{
+    padding:7px;
+  }
+
+  .file-name{
+    font-size:13px;
+  }
 }
 </style>
 </head>
@@ -122,214 +281,346 @@ header h1{font-size:23px}
 <body>
 
 <header>
-<h1>ELQAVIO</h1>
-<p>Free Online PDF Tools</p>
+  <h1>ELQAVIO</h1>
+  <p>Free Online PDF Tools</p>
 </header>
 
 <main class="container">
+
 <div class="card">
 
-<h2>PDF Merger</h2>
-<p class="desc">
-Combine multiple PDF files into one document quickly and easily.
-Free, secure and simple to use.
-</p>
+  <h2>PDF Merger</h2>
 
-<label class="upload" for="pdfInput">
-<div class="icon">📄</div>
-<strong>Select PDF Files</strong>
-<span>Tap here to upload multiple PDF files</span>
-<br><br>
-<span class="btn secondary">Choose PDF Files</span>
-<input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple>
-</label>
+  <p class="desc">
+    Combine multiple PDF files into one document quickly and easily.
+    Free, secure and simple to use.
+  </p>
 
-<div id="fileSection" style="display:none">
-<h3>Selected Files</h3>
-<div id="fileList"></div>
+  <label class="upload" for="pdfInput">
+
+    <div class="icon">📄</div>
+
+    <strong>Select PDF Files</strong>
+
+    <span class="upload-text">
+      Tap here to upload multiple PDF files
+    </span>
+
+    <span class="btn secondary choose-btn">
+      Choose PDF Files
+    </span>
+
+    <input
+      type="file"
+      id="pdfInput"
+      accept="application/pdf,.pdf"
+      multiple
+    >
+
+  </label>
+
+  <div id="fileSection" style="display:none">
+
+    <h3>Selected Files</h3>
+
+    <div id="fileList"></div>
+
+  </div>
+
+  <p id="count" class="desc">
+    No PDF files selected.
+  </p>
+
+  <button
+    class="btn primary"
+    id="addMore"
+    style="display:none"
+    type="button"
+  >
+    + Add More PDFs
+  </button>
+
+  <button
+    class="btn merge"
+    id="mergeBtn"
+    disabled
+    type="button"
+  >
+    Merge PDF Files
+  </button>
+
+  <div id="status" class="status"></div>
+
 </div>
 
-<p id="count" class="desc">No PDF files selected.</p>
-
-<button class="btn primary" id="addMore" style="display:none">
-+ Add More PDFs
-</button>
-
-<button class="btn merge" id="mergeBtn" disabled>
-Merge PDF Files
-</button>
-
-<div id="status" class="status"></div>
-
-</div>
 </main>
 
 <footer>
-<p>© 2026 ELQAVIO. All Rights Reserved.</p>
-<a href="index.html">Back to Home</a>
+  <p>© 2026 ELQAVIO. All Rights Reserved.</p>
+  <a href="index.html">Back to Home</a>
 </footer>
 
 <script>
-const input=document.getElementById("pdfInput");
-const fileList=document.getElementById("fileList");
-const fileSection=document.getElementById("fileSection");
-const count=document.getElementById("count");
-const mergeBtn=document.getElementById("mergeBtn");
-const addMore=document.getElementById("addMore");
-const statusBox=document.getElementById("status");
+const input = document.getElementById("pdfInput");
+const fileList = document.getElementById("fileList");
+const fileSection = document.getElementById("fileSection");
+const count = document.getElementById("count");
+const mergeBtn = document.getElementById("mergeBtn");
+const addMore = document.getElementById("addMore");
+const statusBox = document.getElementById("status");
 
-let files=[];
+let files = [];
 
 function formatSize(bytes){
-return bytes<1024*1024
-?(bytes/1024).toFixed(1)+" KB"
-:(bytes/1024/1024).toFixed(2)+" MB";
+
+  return bytes < 1024 * 1024
+    ? (bytes / 1024).toFixed(1) + " KB"
+    : (bytes / 1024 / 1024).toFixed(2) + " MB";
+
 }
 
 function showStatus(message,type){
-statusBox.textContent=message;
-statusBox.className="status "+type;
-statusBox.style.display="block";
+
+  statusBox.textContent = message;
+  statusBox.className = "status " + type;
+  statusBox.style.display = "block";
+
 }
 
 input.addEventListener("change",()=>{
-const selected=Array.from(input.files);
-let added=0;
 
-selected.forEach(file=>{
-if(file.type!=="application/pdf" &&
-!file.name.toLowerCase().endsWith(".pdf")) return;
+  const selected = Array.from(input.files);
 
-if(files.some(f=>f.name===file.name && f.size===file.size)){
-return;
-}
-files.push(file);
-added++;
-});
+  let added = 0;
 
-input.value="";
-renderFiles();
+  selected.forEach(file=>{
 
-if(added>0){
-statusBox.style.display="none";
-}
+    if(
+      file.type !== "application/pdf" &&
+      !file.name.toLowerCase().endsWith(".pdf")
+    ){
+      return;
+    }
+
+    if(
+      files.some(f=>
+        f.name === file.name &&
+        f.size === file.size &&
+        f.lastModified === file.lastModified
+      )
+    ){
+      return;
+    }
+
+    files.push(file);
+    added++;
+
+  });
+
+  input.value = "";
+
+  renderFiles();
+
+  if(added > 0){
+    statusBox.style.display = "none";
+  }
+
+  if(selected.length > 0 && added === 0){
+    showStatus(
+      "No new PDF files were added. Please select valid PDF files.",
+      "error"
+    );
+  }
+
 });
 
 function renderFiles(){
-fileList.innerHTML="";
 
-files.forEach((file,index)=>{
-const div=document.createElement("div");
-div.className="file";
+  fileList.innerHTML = "";
 
-const info=document.createElement("div");
-info.className="file-info";
+  files.forEach((file,index)=>{
 
-const name=document.createElement("div");
-name.className="file-name";
-name.textContent=(index+1)+". "+file.name;
+    const div = document.createElement("div");
+    div.className = "file";
 
-const size=document.createElement("div");
-size.className="file-size";
-size.textContent=formatSize(file.size);
+    const info = document.createElement("div");
+    info.className = "file-info";
 
-info.append(name,size);
+    const name = document.createElement("div");
+    name.className = "file-name";
+    name.textContent = (index + 1) + ". " + file.name;
 
-const actions=document.createElement("div");
-actions.className="actions";
+    const size = document.createElement("div");
+    size.className = "file-size";
+    size.textContent = formatSize(file.size);
 
-const up=document.createElement("button");
-up.textContent="↑";
-up.title="Move up";
-up.disabled=index===0;
-up.onclick=()=>{
-[files[index-1],files[index]]=
-[files[index],files[index-1]];
-renderFiles();
-};
+    info.append(name,size);
 
-const down=document.createElement("button");
-down.textContent="↓";
-down.title="Move down";
-down.disabled=index===files.length-1;
-down.onclick=()=>{
-[files[index+1],files[index]]=
-[files[index],files[index+1]];
-renderFiles();
-};
+    const actions = document.createElement("div");
+    actions.className = "actions";
 
-const remove=document.createElement("button");
-remove.textContent="✕";
-remove.className="remove";
-remove.title="Remove file";
-remove.onclick=()=>{
-files.splice(index,1);
-renderFiles();
-};
+    const up = document.createElement("button");
+    up.textContent = "↑";
+    up.title = "Move up";
+    up.type = "button";
+    up.disabled = index === 0;
 
-actions.append(up,down,remove);
-div.append(info,actions);
-fileList.appendChild(div);
-});
+    up.onclick = ()=>{
 
-fileSection.style.display=files.length?"block":"none";
-addMore.style.display=files.length?"inline-block":"none";
-count.textContent=files.length
-?files.length+" PDF file(s) selected."
-:"No PDF files selected.";
+      [files[index-1],files[index]] =
+      [files[index],files[index-1]];
 
-mergeBtn.disabled=files.length<2;
+      renderFiles();
+
+    };
+
+    const down = document.createElement("button");
+    down.textContent = "↓";
+    down.title = "Move down";
+    down.type = "button";
+    down.disabled = index === files.length - 1;
+
+    down.onclick = ()=>{
+
+      [files[index+1],files[index]] =
+      [files[index],files[index+1]];
+
+      renderFiles();
+
+    };
+
+    const remove = document.createElement("button");
+    remove.textContent = "✕";
+    remove.className = "remove";
+    remove.title = "Remove file";
+    remove.type = "button";
+
+    remove.onclick = ()=>{
+
+      files.splice(index,1);
+      renderFiles();
+
+    };
+
+    actions.append(up,down,remove);
+
+    div.append(info,actions);
+
+    fileList.appendChild(div);
+
+  });
+
+  fileSection.style.display =
+    files.length ? "block" : "none";
+
+  addMore.style.display =
+    files.length ? "inline-block" : "none";
+
+  count.textContent = files.length
+    ? files.length + " PDF file(s) selected."
+    : "No PDF files selected.";
+
+  mergeBtn.disabled = files.length < 2;
+
 }
 
-addMore.onclick=()=>input.click();
+addMore.onclick = ()=>{
+
+  input.click();
+
+};
 
 mergeBtn.addEventListener("click",async()=>{
-if(files.length<2)return;
 
-try{
-mergeBtn.disabled=true;
-mergeBtn.textContent="Merging PDFs...";
-showStatus("Please wait. Your PDF files are being merged.","success");
+  if(files.length < 2) return;
 
-const {PDFDocument}=PDFLib;
-const mergedPdf=await PDFDocument.create();
+  if(typeof PDFLib === "undefined"){
 
-for(const file of files){
-const bytes=await file.arrayBuffer();
-const pdf=await PDFDocument.load(bytes);
-const pages=await mergedPdf.copyPages(
-pdf,pdf.getPageIndices()
-);
-pages.forEach(page=>mergedPdf.addPage(page));
-}
+    showStatus(
+      "PDF library could not load. Please check your internet connection and try again.",
+      "error"
+    );
 
-const mergedBytes=await mergedPdf.save();
-const blob=new Blob([mergedBytes],{
-type:"application/pdf"
-});
+    return;
 
-const url=URL.createObjectURL(blob);
-const link=document.createElement("a");
-link.href=url;
-link.download="ELQAVIO-Merged-PDF.pdf";
-document.body.appendChild(link);
-link.click();
-link.remove();
+  }
 
-setTimeout(()=>URL.revokeObjectURL(url),10000);
+  try{
 
-showStatus("Success! Your merged PDF has been downloaded.","success");
+    mergeBtn.disabled = true;
+    addMore.disabled = true;
+    mergeBtn.textContent = "Merging PDFs...";
 
-}catch(error){
-console.error(error);
-showStatus(
-"Unable to merge these PDFs. Please check that the files are valid and not password-protected.",
-"error"
-);
-}finally{
-mergeBtn.disabled=files.length<2;
-mergeBtn.textContent="Merge PDF Files";
-}
+    showStatus(
+      "Please wait. Your PDF files are being merged.",
+      "success"
+    );
+
+    const { PDFDocument } = PDFLib;
+
+    const mergedPdf = await PDFDocument.create();
+
+    for(const file of files){
+
+      const bytes = await file.arrayBuffer();
+
+      const pdf = await PDFDocument.load(bytes);
+
+      const pages = await mergedPdf.copyPages(
+        pdf,
+        pdf.getPageIndices()
+      );
+
+      pages.forEach(page=>{
+        mergedPdf.addPage(page);
+      });
+
+    }
+
+    const mergedBytes = await mergedPdf.save();
+
+    const blob = new Blob(
+      [mergedBytes],
+      {type:"application/pdf"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "ELQAVIO-Merged-PDF.pdf";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(()=>{
+      URL.revokeObjectURL(url);
+    },10000);
+
+    showStatus(
+      "Success! Your merged PDF has been downloaded.",
+      "success"
+    );
+
+  }catch(error){
+
+    console.error(error);
+
+    showStatus(
+      "Unable to merge these PDFs. Please check that the files are valid and not password-protected.",
+      "error"
+    );
+
+  }finally{
+
+    mergeBtn.disabled = files.length < 2;
+    addMore.disabled = false;
+    mergeBtn.textContent = "Merge PDF Files";
+
+  }
+
 });
 </script>
 
