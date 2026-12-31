@@ -4,349 +4,201 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Convert PDF files to editable Word documents online for free with ELQAVIO.">
+<meta name="description" content="Convert PDF text into an editable Word document for free.">
 <title>PDF to Word Converter - ELQAVIO</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-
 <style>
-*{box-sizing:border-box}
-
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f4f7fb;
-  color:#24344d;
+* {
+  box-sizing: border-box;
 }
-
-header{
-  background:#142b4a;
-  color:white;
-  padding:22px 15px;
-  text-align:center;
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f4f8fc;
+  color: #173b68;
 }
-
-header h1{
-  margin:0;
-  font-size:27px;
+.container {
+  max-width: 600px;
+  margin: 25px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.07);
 }
-
-header p{
-  margin:8px 0 0;
-  color:#d7e3f2;
-  font-size:14px;
+h1 {
+  text-align: center;
+  font-size: 25px;
+  margin-top: 0;
 }
-
-.container{
-  max-width:760px;
-  margin:30px auto;
-  padding:15px;
+.description {
+  text-align: center;
+  color: #52677e;
+  line-height: 1.6;
 }
-
-.card{
-  background:white;
-  padding:25px;
-  border-radius:16px;
-  box-shadow:0 5px 22px rgba(0,0,0,.07);
+.upload {
+  display: block;
+  margin: 25px 0 15px;
+  padding: 25px 15px;
+  border: 2px dashed #087e8b;
+  border-radius: 12px;
+  text-align: center;
+  background: #f7fbfd;
 }
-
-h2{
-  margin:0 0 12px;
-  font-size:24px;
-  color:#173b68;
+.upload strong {
+  display: block;
+  margin-bottom: 10px;
 }
-
-.desc{
-  color:#65758b;
-  line-height:1.6;
-  font-size:15px;
+input[type="file"] {
+  max-width: 100%;
+  margin-top: 12px;
 }
-
-.upload{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:12px;
-  width:100%;
-  border:2px dashed #9aafca;
-  border-radius:13px;
-  padding:28px 15px;
-  text-align:center;
-  background:#f8fbff;
-  cursor:pointer;
-  margin:22px 0;
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 9px;
+  background: #087e8b;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
 }
-
-.upload .icon{
-  font-size:42px;
-  line-height:1.2;
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
-
-.upload strong{
-  font-size:17px;
+#status {
+  margin-top: 18px;
+  text-align: center;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
-
-.upload-text{
-  color:#65758b;
-  font-size:14px;
-  line-height:1.5;
+.note {
+  margin-top: 22px;
+  padding: 14px;
+  background: #fff8e8;
+  border-radius: 9px;
+  color: #66552d;
+  font-size: 13px;
+  line-height: 1.6;
 }
-
-.upload input{
-  display:none;
-}
-
-.btn{
-  display:inline-block;
-  border:0;
-  padding:13px 20px;
-  border-radius:9px;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
-  text-align:center;
-}
-
-.secondary{
-  background:#e8eef6;
-  color:#263c59;
-}
-
-.convert{
-  width:100%;
-  background:#173d69;
-  color:white;
-  margin-top:20px;
-}
-
-.btn:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
-
-.file-info{
-  display:none;
-  padding:14px;
-  background:#f4f7fb;
-  border:1px solid #e4eaf2;
-  border-radius:9px;
-  margin:15px 0;
-  overflow-wrap:anywhere;
-  font-size:14px;
-  line-height:1.6;
-}
-
-.status{
-  display:none;
-  margin-top:15px;
-  padding:13px;
-  border-radius:8px;
-  line-height:1.5;
-  font-size:14px;
-}
-
-.success{
-  background:#e7f7ed;
-  color:#176b39;
-}
-
-.error{
-  background:#fff0f0;
-  color:#b42318;
-}
-
-.warning{
-  background:#fff7e6;
-  color:#805500;
-}
-
-footer{
-  text-align:center;
-  padding:25px 15px;
-  color:#758399;
-  font-size:13px;
-}
-
-footer a{
-  color:#315d91;
-  text-decoration:none;
-  font-weight:bold;
-}
-
-@media(max-width:500px){
-  .container{
-    margin:15px auto;
-    padding:12px;
-  }
-
-  .card{
-    padding:18px;
-  }
-
-  header h1{
-    font-size:24px;
-  }
-
-  h2{
-    font-size:22px;
-  }
-
-  .upload{
-    padding:25px 12px;
-  }
+.home {
+  display: block;
+  text-align: center;
+  margin-top: 22px;
+  color: #087e8b;
+  text-decoration: none;
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <h1>ELQAVIO</h1>
-  <p>Free Online PDF Tools</p>
-</header>
+<div class="container">
 
-<main class="container">
-<div class="card">
+<h1>PDF to Word Converter</h1>
 
-  <h2>PDF to Word Converter</h2>
+<p class="description">
+Convert PDF text into an editable Word document.
+Upload your PDF and download the extracted text as a DOCX file.
+</p>
 
-  <p class="desc">
-    Convert PDF text into an editable Word document.
-    Upload your PDF and download the extracted text as a DOCX file.
-  </p>
+<div class="upload">
+<strong>📄 Select PDF File</strong>
+Tap here to upload your PDF document
+<br>
+<input type="file" id="pdfFile" accept="application/pdf,.pdf">
+</div>
 
-  <div class="status warning" style="display:block">
-    Note: This tool extracts selectable text. Original images,
-    tables and exact PDF formatting may not be preserved.
-    Scanned PDFs may require OCR and are not supported in this version.
-  </div>
+<p id="fileInfo">No PDF selected.</p>
 
-  <label class="upload" for="pdfInput">
-    <div class="icon">📄</div>
-    <strong>Select PDF File</strong>
-    <span class="upload-text">
-      Tap here to upload your PDF document
-    </span>
-    <span class="btn secondary">
-      Choose PDF File
-    </span>
-    <input
-      type="file"
-      id="pdfInput"
-      accept="application/pdf,.pdf"
-    >
-  </label>
+<button id="convertBtn" disabled>
+Convert to Word
+</button>
 
-  <div id="fileInfo" class="file-info"></div>
+<div id="status" role="status" aria-live="polite"></div>
 
-  <button
-    class="btn convert"
-    id="convertBtn"
-    type="button"
-    disabled
-  >
-    Convert to Word
-  </button>
+<div class="note">
+<strong>Note:</strong> This tool extracts selectable text.
+Original images, tables and exact PDF formatting may not be preserved.
+Scanned PDFs without selectable text are not supported in this version.
+</div>
 
-  <div id="status" class="status"></div>
+<a class="home" href="index.html">← Back to Home</a>
 
 </div>
-</main>
 
-<footer>
-  <p>© 2026 ELQAVIO. All Rights Reserved.</p>
-  <a href="index.html">Back to Home</a>
-</footer>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 
 <script>
-const pdfInput = document.getElementById("pdfInput");
-const fileInfo = document.getElementById("fileInfo");
+const fileInput = document.getElementById("pdfFile");
 const convertBtn = document.getElementById("convertBtn");
+const fileInfo = document.getElementById("fileInfo");
 const statusBox = document.getElementById("status");
 
 let selectedFile = null;
 
-if(window.pdfjsLib){
+if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
 }
 
-function showStatus(message,type){
-  statusBox.textContent = message;
-  statusBox.className = "status " + type;
-  statusBox.style.display = "block";
+function saveAs(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function formatSize(bytes){
-  return bytes < 1024 * 1024
-    ? (bytes / 1024).toFixed(1) + " KB"
-    : (bytes / 1024 / 1024).toFixed(2) + " MB";
-}
+fileInput.addEventListener("change", function() {
+  selectedFile = this.files[0] || null;
 
-pdfInput.addEventListener("change",()=>{
-
-  const file = pdfInput.files[0];
-
-  selectedFile = null;
-  convertBtn.disabled = true;
-  fileInfo.style.display = "none";
-
-  if(!file) return;
-
-  if(
-    file.type !== "application/pdf" &&
-    !file.name.toLowerCase().endsWith(".pdf")
-  ){
-    showStatus("Please select a valid PDF file.","error");
-    pdfInput.value = "";
+  if (!selectedFile) {
+    fileInfo.textContent = "No PDF selected.";
+    convertBtn.disabled = true;
     return;
   }
 
-  selectedFile = file;
+  if (selectedFile.type !== "application/pdf" &&
+      !selectedFile.name.toLowerCase().endsWith(".pdf")) {
+    statusBox.textContent = "Please select a PDF file.";
+    selectedFile = null;
+    convertBtn.disabled = true;
+    return;
+  }
 
-  fileInfo.style.display = "block";
   fileInfo.textContent =
-    "Selected: " + file.name +
-    " | Size: " + formatSize(file.size);
+    "Selected: " + selectedFile.name +
+    " | Size: " + (selectedFile.size / 1024).toFixed(1) + " KB";
 
+  statusBox.textContent = "";
   convertBtn.disabled = false;
-
-  showStatus(
-    "PDF selected successfully. Ready to convert.",
-    "success"
-  );
-
 });
 
-convertBtn.addEventListener("click",async()=>{
+convertBtn.addEventListener("click", async function() {
 
-  if(!selectedFile) return;
-
-  if(
-    !window.pdfjsLib ||
-    !window.docx ||
-    !window.saveAs
-  ){
-    showStatus(
-      "Required libraries could not load. Please check your internet connection and refresh the page.",
-      "error"
-    );
+  if (!selectedFile) {
+    statusBox.textContent = "Please select a PDF file.";
     return;
   }
 
-  try{
+  if (!window.pdfjsLib || !window.docx) {
+    statusBox.textContent =
+      "Required libraries could not load. Check your internet connection and refresh the page.";
+    return;
+  }
 
-    convertBtn.disabled = true;
-    convertBtn.textContent = "Converting...";
+  convertBtn.disabled = true;
+  statusBox.textContent = "Reading PDF... Please wait.";
 
-    showStatus(
-      "Reading PDF pages. Please wait...",
-      "success"
-    );
-
+  try {
     const buffer = await selectedFile.arrayBuffer();
 
     const pdf = await pdfjsLib.getDocument({
@@ -355,178 +207,111 @@ convertBtn.addEventListener("click",async()=>{
 
     const paragraphs = [];
 
-    let extractedText = false;
+    for (let pageNumber = 1;
+         pageNumber <= pdf.numPages;
+         pageNumber++) {
 
-    for(let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++){
-
-      showStatus(
-        "Processing page " + pageNumber +
-        " of " + pdf.numPages + "...",
-        "success"
-      );
+      statusBox.textContent =
+        "Extracting text: Page " + pageNumber +
+        " of " + pdf.numPages;
 
       const page = await pdf.getPage(pageNumber);
-
       const content = await page.getTextContent();
 
-      const items = content.items;
-
-      let lines = [];
-      let currentLine = "";
+      const lines = [];
+      let currentLine = [];
       let previousY = null;
 
-      for(const item of items){
+      for (const item of content.items) {
 
-        if(!item.str) continue;
+        if (!item.str) continue;
 
-        const y = item.transform[5];
+        const y = item.transform ? item.transform[5] : 0;
 
-        if(
-          previousY !== null &&
-          Math.abs(y - previousY) > 3
-        ){
-          if(currentLine.trim()){
-            lines.push(currentLine.trim());
+        if (previousY !== null && Math.abs(y - previousY) > 3) {
+          if (currentLine.length) {
+            lines.push(currentLine.join(" "));
           }
-          currentLine = "";
+          currentLine = [];
         }
 
-        currentLine += item.str;
-
-        if(item.hasEOL){
-          if(currentLine.trim()){
-            lines.push(currentLine.trim());
-          }
-          currentLine = "";
-        }
-
+        currentLine.push(item.str);
         previousY = y;
 
+        if (item.hasEOL) {
+          if (currentLine.length) {
+            lines.push(currentLine.join(" "));
+          }
+          currentLine = [];
+          previousY = null;
+        }
       }
 
-      if(currentLine.trim()){
-        lines.push(currentLine.trim());
+      if (currentLine.length) {
+        lines.push(currentLine.join(" "));
       }
 
       const pageText = lines.join("\n").trim();
 
-      if(pageText){
-        extractedText = true;
+      if (pageNumber > 1) {
+        paragraphs.push(
+          new docx.Paragraph({
+            children: [],
+            pageBreakBefore: true
+          })
+        );
       }
 
-      paragraphs.push(
-        new docx.Paragraph({
-          children:[
-            new docx.TextRun({
-              text:"Page " + pageNumber,
-              bold:true,
-              size:24
-            })
-          ],
-          spacing:{after:200}
-        })
-      );
-
-      if(pageText){
-
-        pageText.split("\n").forEach(line=>{
-
-          paragraphs.push(
-            new docx.Paragraph({
-              children:[
-                new docx.TextRun({
-                  text:line
-                })
-              ],
-              spacing:{after:100}
-            })
-          );
-
+      if (pageText) {
+        pageText.split("\n").forEach(line => {
+          if (line.trim()) {
+            paragraphs.push(
+              new docx.Paragraph({
+                children: [
+                  new docx.TextRun({
+                    text: line,
+                    size: 22
+                  })
+                ]
+              })
+            );
+          }
         });
-
-      }else{
-
-        paragraphs.push(
-          new docx.Paragraph({
-            children:[
-              new docx.TextRun({
-                text:"No selectable text found on this page."
-              })
-            ]
-          })
-        );
-
       }
-
-      if(pageNumber < pdf.numPages){
-
-        paragraphs.push(
-          new docx.Paragraph({
-            children:[
-              new docx.TextRun({
-                text:" "
-              })
-            ],
-            pageBreakBefore:true
-          })
-        );
-
-      }
-
     }
 
-    if(!extractedText){
+    if (paragraphs.length === 0) {
       throw new Error(
-        "No selectable text was found. This may be a scanned PDF. OCR is not supported in this version."
+        "No selectable text found. This may be a scanned PDF."
       );
     }
 
-    showStatus(
-      "Creating Word document...",
-      "success"
-    );
+    statusBox.textContent = "Creating Word document...";
 
     const documentFile = new docx.Document({
-
-      sections:[
-        {
-          properties:{},
-          children:paragraphs
-        }
-      ]
-
+      sections: [{
+        properties: {},
+        children: paragraphs
+      }]
     });
 
     const blob = await docx.Packer.toBlob(documentFile);
 
-    const originalName = selectedFile.name
-      .replace(/\.pdf$/i,"")
-      .replace(/[^a-zA-Z0-9_-]/g,"-");
+    const outputName =
+      selectedFile.name.replace(/\.pdf$/i, "") + ".docx";
 
-    saveAs(blob,originalName + ".docx");
+    saveAs(blob, outputName);
 
-    showStatus(
-      "Success! Your Word document has been downloaded.",
-      "success"
-    );
+    statusBox.textContent =
+      "Success! Your Word document has been downloaded.";
 
-  }catch(error){
-
+  } catch (error) {
     console.error(error);
-
-    showStatus(
-      error.message ||
-      "Unable to convert this PDF. Please try another file.",
-      "error"
-    );
-
-  }finally{
-
-    convertBtn.disabled = !selectedFile;
-    convertBtn.textContent = "Convert to Word";
-
+    statusBox.textContent =
+      "Conversion failed: " + (error.message || "Please try another PDF.");
   }
 
+  convertBtn.disabled = false;
 });
 </script>
 
