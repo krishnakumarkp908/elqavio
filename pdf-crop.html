@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Crop Tool - ELQAVIO</title>
+<meta name="description" content="Crop PDF pages by adjusting margins online for free.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#f4f8fc;color:#173b68}
+.container{max-width:700px;margin:25px auto;background:#fff;padding:22px;border-radius:14px;box-shadow:0 3px 15px #0000000d}
+.back{display:inline-block;text-decoration:none;color:#087e8b;font-weight:bold;margin-bottom:15px}
+h1{text-align:center;font-size:26px}
+p{text-align:center;color:#52657b;line-height:1.6}
+label{display:block;font-weight:bold;margin:20px 0 8px}
+input,button{width:100%;padding:13px;border:1px solid #ccd8e5;border-radius:8px;font-size:16px}
+input[type=number]{margin-bottom:10px}
+button{background:#087e8b;color:white;border:0;font-weight:bold;margin-top:16px;cursor:pointer}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#status{text-align:center;margin-top:18px;color:#087e8b;font-weight:bold}
+#download{display:none;text-align:center;text-decoration:none;background:#173b68;color:white;padding:13px;border-radius:8px;margin-top:18px;font-weight:bold}
+.note{font-size:13px;color:#718096;margin-top:18px}
+@media(max-width:450px){.grid{grid-template-columns:1fr 1fr}.container{padding:17px}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Back to Home</a>
+<h1>✂️ PDF Crop Tool</h1>
+<p>Remove unwanted margins from your PDF pages.</p>
+
+<label for="pdfFile">Select PDF File</label>
+<input type="file" id="pdfFile" accept="application/pdf">
+
+<label>Crop Margins (Points)</label>
+<div class="grid">
+<div>
+<label for="top">Top</label>
+<input type="number" id="top" min="0" value="20">
+</div>
+<div>
+<label for="bottom">Bottom</label>
+<input type="number" id="bottom" min="0" value="20">
+</div>
+<div>
+<label for="left">Left</label>
+<input type="number" id="left" min="0" value="20">
+</div>
+<div>
+<label for="right">Right</label>
+<input type="number" id="right" min="0" value="20">
+</div>
+</div>
+
+<button id="cropBtn" disabled>Crop PDF</button>
+<div id="status">Select a PDF file to begin.</div>
+<a id="download">Download Cropped PDF</a>
+<p class="note">All processing happens in your browser. Your PDF is not uploaded to our server. Cropping changes the visible page area; it does not permanently erase hidden content.</p>
+</div>
+
+<script>
+const pdfFile=document.getElementById("pdfFile");
+const cropBtn=document.getElementById("cropBtn");
+const statusBox=document.getElementById("status");
+const download=document.getElementById("download");
+
+pdfFile.addEventListener("change",()=>{
+  download.style.display="none";
+  if(pdfFile.files.length){
+    cropBtn.disabled=false;
+    statusBox.textContent="PDF selected. Ready to crop.";
+  }else{
+    cropBtn.disabled=true;
+    statusBox.textContent="Select a PDF file to begin.";
+  }
+});
+
+cropBtn.addEventListener("click",async()=>{
+  const file=pdfFile.files[0];
+  if(!file)return;
+
+  cropBtn.disabled=true;
+  download.style.display="none";
+  statusBox.textContent="Cropping PDF...";
+
+  try{
+    const {PDFDocument}=PDFLib;
+    const bytes=await file.arrayBuffer();
+    const pdf=await PDFDocument.load(bytes);
+    const pages=pdf.getPages();
+
+    const margins={
+      top:Number(document.getElementById("top").value),
+      bottom:Number(document.getElementById("bottom").value),
+      left:Number(document.getElementById("left").value),
+      right:Number(document.getElementById("right").value)
+    };
+
+    for(const [key,value] of Object.entries(margins)){
+      if(!Number.isFinite(value)||value<0){
+        throw new Error("Please enter valid non-negative margins.");
+      }
+    }
+
+    for(let i=0;i<pages.length;i++){
+      const page=pages[i];
+      const box=page.getCropBox();
+      const width=box.width-margins.left-margins.right;
+      const height=box.height-margins.top-margins.bottom;
+
+      if(width<=0||height<=0){
+        throw new Error("Crop margins are too large for page "+(i+1)+".");
+      }
+
+      page.setCropBox(
+        box.x+margins.left,
+        box.y+margins.bottom,
+        width,
+        height
+      );
+    }
+
+    const output=await pdf.save();
+    const blob=new Blob([output],{type:"application/pdf"});
+    const url=URL.createObjectURL(blob);
+
+    download.href=url;
+    download.download="ELQAVIO-cropped.pdf";
+    download.style.display="block";
+    statusBox.textContent="Success! PDF cropped successfully.";
+  }catch(error){
+    console.error(error);
+    statusBox.textContent=error.message||"Unable to crop this PDF. Please try another file.";
+  }finally{
+    cropBtn.disabled=false;
+  }
+});
+</script>
+</body>
+</html>
