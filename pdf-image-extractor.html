@@ -5,23 +5,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PDF Image Extractor - ELQAVIO</title>
-<meta name="description" content="Extract embedded images from PDF files online for free.">
+<meta name="description" content="Extract images or convert PDF pages into JPG and PNG images.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#f4f8fc;color:#173b68}
 .container{max-width:750px;margin:25px auto;background:#fff;padding:22px;border-radius:14px;box-shadow:0 3px 15px #0000000d}
 .back{display:inline-block;text-decoration:none;color:#087e8b;font-weight:bold;margin-bottom:15px}
-h1{text-align:center;font-size:26px}
+h1{text-align:center;font-size:25px}
 p{text-align:center;color:#52657b;line-height:1.6}
-label{display:block;font-weight:bold;margin:22px 0 9px}
+label{display:block;font-weight:bold;margin:20px 0 9px}
 input,select,button{width:100%;padding:13px;border:1px solid #ccd8e5;border-radius:8px;font-size:16px;background:#fff}
 button{background:#087e8b;color:white;border:0;font-weight:bold;margin-top:16px;cursor:pointer}
 button:disabled{opacity:.5}
 #status{text-align:center;margin-top:18px;color:#087e8b;font-weight:bold}
 #results{margin-top:22px}
-.image-card{border:1px solid #e1e8f0;border-radius:10px;padding:12px;margin:14px 0;text-align:center}
-.image-card img{max-width:100%;max-height:300px;object-fit:contain}
+.card{border:1px solid #e1e8f0;border-radius:10px;padding:12px;margin:14px 0;text-align:center}
+.card img{max-width:100%;max-height:300px;object-fit:contain}
 .download{display:block;text-decoration:none;background:#173b68;color:white;padding:12px;border-radius:8px;margin-top:10px;font-weight:bold}
 .note{font-size:13px;color:#718096;margin-top:18px}
 </style>
@@ -30,12 +30,12 @@ button:disabled{opacity:.5}
 <div class="container">
 <a class="back" href="index.html">← Back to Home</a>
 <h1>🖼️ PDF Image Extractor</h1>
-<p>Extract embedded images from your PDF file and download them separately.</p>
+<p>Extract images from PDF files or convert PDF pages into images.</p>
 
 <label for="pdfFile">Select PDF File</label>
 <input type="file" id="pdfFile" accept="application/pdf">
 
-<label for="format">Download Image Format</label>
+<label for="format">Image Format</label>
 <select id="format">
 <option value="image/png">PNG</option>
 <option value="image/jpeg">JPG</option>
@@ -45,7 +45,7 @@ button:disabled{opacity:.5}
 <div id="status">Select a PDF file to begin.</div>
 <div id="results"></div>
 
-<p class="note">Processing happens in your browser. Some PDF images may not be extractable, especially images stored as masks or complex graphics. This tool extracts embedded images, not every visible drawing or text element.</p>
+<p class="note">Files are processed in your browser. Original embedded images and full-page image conversions are shown separately.</p>
 </div>
 
 <script>
@@ -60,30 +60,94 @@ const results=document.getElementById("results");
 
 pdfFile.addEventListener("change",()=>{
   results.innerHTML="";
-  if(pdfFile.files.length){
-    extractBtn.disabled=false;
-    statusBox.textContent="PDF selected. Ready to extract.";
-  }else{
-    extractBtn.disabled=true;
-    statusBox.textContent="Select a PDF file to begin.";
-  }
+  extractBtn.disabled=!pdfFile.files.length;
+  statusBox.textContent=pdfFile.files.length?
+    "PDF selected. Ready to extract.":"Select a PDF file to begin.";
 });
 
-function imageToDataURL(image){
-  if(image instanceof HTMLCanvasElement){
-    return image.toDataURL(format.value);
-  }
+function addImage(dataURL,title,number){
+  const card=document.createElement("div");
+  card.className="card";
 
-  if(image instanceof ImageBitmap){
-    const canvas=document.createElement("canvas");
-    canvas.width=image.width;
-    canvas.height=image.height;
-    const ctx=canvas.getContext("2d");
+  const heading=document.createElement("h3");
+  heading.textContent=title;
+
+  const img=document.createElement("img");
+  img.src=dataURL;
+  img.alt=title;
+
+  const link=document.createElement("a");
+  link.className="download";
+  link.href=dataURL;
+  const ext=format.value==="image/png"?"png":"jpg";
+  link.download="ELQAVIO-image-"+number+"."+ext;
+  link.textContent="Download Image "+number;
+
+  card.appendChild(heading);
+  card.appendChild(img);
+  card.appendChild(link);
+  results.appendChild(card);
+}
+
+function makeDataURL(image){
+  const width=image.width;
+  const height=image.height;
+
+  if(!width||!height)return null;
+
+  const canvas=document.createElement("canvas");
+  canvas.width=width;
+  canvas.height=height;
+  const ctx=canvas.getContext("2d");
+
+  if(image.bitmap){
+    ctx.drawImage(image.bitmap,0,0);
+  }else if(image instanceof ImageBitmap ||
+           image instanceof HTMLImageElement ||
+           image instanceof HTMLCanvasElement){
     ctx.drawImage(image,0,0);
-    return canvas.toDataURL(format.value);
+  }else if(image.data){
+    const data=image.data;
+    const pixels=ctx.createImageData(width,height);
+    const total=width*height;
+    const channels=data.length/total;
+
+    if(channels===4){
+      pixels.data.set(data);
+    }else if(channels===3){
+      for(let i=0,j=0;i<data.length;i+=3,j+=4){
+        pixels.data[j]=data[i];
+        pixels.data[j+1]=data[i+1];
+        pixels.data[j+2]=data[i+2];
+        pixels.data[j+3]=255;
+      }
+    }else if(channels===1){
+      for(let i=0,j=0;i<data.length;i++,j+=4){
+        pixels.data[j]=data[i];
+        pixels.data[j+1]=data[i];
+        pixels.data[j+2]=data[i];
+        pixels.data[j+3]=255;
+      }
+    }else{
+      return null;
+    }
+
+    ctx.putImageData(pixels,0,0);
+  }else{
+    return null;
   }
 
-  return null;
+  return canvas.toDataURL(format.value);
+}
+
+async function getImage(page,name){
+  return new Promise((resolve,reject)=>{
+    try{
+      page.objs.get(name,image=>resolve(image));
+    }catch(error){
+      reject(error);
+    }
+  });
 }
 
 extractBtn.addEventListener("click",async()=>{
@@ -95,7 +159,7 @@ extractBtn.addEventListener("click",async()=>{
   statusBox.textContent="Reading PDF...";
 
   let found=0;
-  const seen=new Set();
+  let imageNumber=0;
 
   try{
     const buffer=await file.arrayBuffer();
@@ -104,105 +168,94 @@ extractBtn.addEventListener("click",async()=>{
     }).promise;
 
     for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
-      statusBox.textContent="Checking page "+pageNumber+" of "+pdf.numPages+"...";
+      statusBox.textContent=
+        "Checking images on page "+pageNumber+" of "+pdf.numPages+"...";
 
       const page=await pdf.getPage(pageNumber);
       const operatorList=await page.getOperatorList();
 
       for(let i=0;i<operatorList.fnArray.length;i++){
         const fn=operatorList.fnArray[i];
+        const args=operatorList.argsArray[i]||[];
 
-        if(fn!==pdfjsLib.OPS.paintImageXObject &&
-           fn!==pdfjsLib.OPS.paintJpegXObject &&
-           fn!==pdfjsLib.OPS.paintInlineImageXObject){
-          continue;
-        }
-
-        const imageName=operatorList.argsArray[i]?.[0];
-        if(typeof imageName!=="string")continue;
-
-        const cacheKey=pageNumber+"-"+imageName;
-        if(seen.has(cacheKey))continue;
-        seen.add(cacheKey);
+        let image=null;
 
         try{
-          let image=null;
-
           if(fn===pdfjsLib.OPS.paintInlineImageXObject){
-            image=operatorList.argsArray[i][0];
-          }else{
-            image=await new Promise(resolve=>{
-              page.objs.get(imageName,resolve);
-            });
-          }
-
-          if(!image || !image.width || !image.height)continue;
-
-          const canvas=document.createElement("canvas");
-          canvas.width=image.width;
-          canvas.height=image.height;
-
-          const ctx=canvas.getContext("2d");
-
-          if(image.data){
-            const pixels=ctx.createImageData(image.width,image.height);
-            const channels=image.data.length/(image.width*image.height);
-
-            if(channels===4){
-              pixels.data.set(image.data);
-            }else if(channels===3){
-              for(let p=0,j=0;p<image.data.length;p+=3,j+=4){
-                pixels.data[j]=image.data[p];
-                pixels.data[j+1]=image.data[p+1];
-                pixels.data[j+2]=image.data[p+2];
-                pixels.data[j+3]=255;
-              }
-            }else{
-              continue;
+            image=args[0];
+          }else if(
+            fn===pdfjsLib.OPS.paintImageXObject ||
+            fn===pdfjsLib.OPS.paintJpegXObject
+          ){
+            if(typeof args[0]==="string"){
+              image=await getImage(page,args[0]);
             }
-            ctx.putImageData(pixels,0,0);
           }else{
-            ctx.drawImage(image,0,0);
+            continue;
           }
 
-          const dataURL=canvas.toDataURL(format.value);
+          if(!image)continue;
+
+          const dataURL=makeDataURL(image);
+          if(!dataURL)continue;
+
+          imageNumber++;
           found++;
-
-          const card=document.createElement("div");
-          card.className="image-card";
-
-          const heading=document.createElement("h3");
-          heading.textContent="Image "+found+" - Page "+pageNumber;
-
-          const img=document.createElement("img");
-          img.src=dataURL;
-          img.alt="Extracted PDF image";
-
-          const link=document.createElement("a");
-          link.className="download";
-          link.href=dataURL;
-          link.download="ELQAVIO-image-"+found+"."+
-            (format.value==="image/png"?"png":"jpg");
-          link.textContent="Download Image "+found;
-
-          card.appendChild(heading);
-          card.appendChild(img);
-          card.appendChild(link);
-          results.appendChild(card);
-
+          addImage(
+            dataURL,
+            "Embedded Image "+imageNumber+" - Page "+pageNumber,
+            imageNumber
+          );
         }catch(imageError){
-          console.warn("Image could not be extracted:",imageName,imageError);
+          console.warn("Image skipped:",imageError);
         }
       }
     }
 
-    statusBox.textContent=found?
-      "Success! Found "+found+" extractable image(s).":
-      "No extractable embedded images found in this PDF.";
+    if(found>0){
+      statusBox.textContent=
+        "Success! Found "+found+" embedded image(s).";
+    }else{
+      statusBox.textContent=
+        "No extractable embedded images found. Preparing page images...";
+    }
+
+    if(found===0){
+      for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
+        statusBox.textContent=
+          "Converting PDF page "+pageNumber+" of "+pdf.numPages+"...";
+
+        const page=await pdf.getPage(pageNumber);
+        const viewport=page.getViewport({scale:1.5});
+
+        const canvas=document.createElement("canvas");
+        canvas.width=viewport.width;
+        canvas.height=viewport.height;
+
+        await page.render({
+          canvasContext:canvas.getContext("2d"),
+          viewport:viewport
+        }).promise;
+
+        imageNumber++;
+        addImage(
+          canvas.toDataURL(format.value),
+          "Full PDF Page "+pageNumber+" (Page Image)",
+          imageNumber
+        );
+      }
+
+      statusBox.textContent=
+        "Page images created. These are full-page images, not separately extracted photos.";
+    }else{
+      statusBox.textContent=
+        "Success! "+found+" embedded image(s) extracted.";
+    }
 
   }catch(error){
     console.error(error);
-    statusBox.textContent="Unable to read this PDF. Please try another file.";
+    statusBox.textContent=
+      "Unable to process this PDF. Please try another file.";
   }finally{
     extractBtn.disabled=false;
   }
