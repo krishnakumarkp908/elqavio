@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signature Resizer - ELQAVIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#24364b}
+header{background:white;padding:18px;text-align:center;border-bottom:1px solid #e3eaf1}
+.logo{font-size:25px;font-weight:bold;color:#173b68;text-decoration:none}
+.logo span{color:#087e8b}
+.container{max-width:650px;margin:30px auto;padding:18px}
+h1{text-align:center;color:#173b68}
+.intro{text-align:center;color:#66758a;line-height:1.6}
+.panel{background:white;padding:22px;border:1px solid #e1e9f1;border-radius:15px;margin-top:24px}
+label{display:block;font-weight:bold;margin:15px 0 8px}
+input[type=file],input[type=number],select{width:100%;padding:12px;border:1px solid #ccd8e4;border-radius:8px;font-size:16px;background:white}
+.dimensions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;align-items:center;gap:9px;margin-top:17px}
+.check label{margin:0;font-weight:normal}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#087e8b;color:white;font-size:16px;font-weight:bold;margin-top:17px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+#preview{display:none;max-width:100%;max-height:300px;margin:20px auto;border:1px solid #ddd;background:#eee}
+#message{text-align:center;color:#087e8b;line-height:1.5}
+.note{background:#f1f8f3;padding:12px;border-radius:8px;font-size:13px;line-height:1.5;color:#456}
+.back{text-align:center;margin:25px}
+.back a{color:#087e8b;text-decoration:none;font-weight:bold}
+footer{text-align:center;padding:25px;color:#66758a;font-size:13px}
+@media(max-width:450px){.container{padding:14px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html">ELQA<span>VIO</span></a></header>
+
+<div class="container">
+<h1>Signature Resizer</h1>
+<p class="intro">Resize your signature image to the required dimensions easily.</p>
+
+<div class="panel">
+<label for="photo">Choose signature image</label>
+<input type="file" id="photo" accept="image/*">
+
+<div class="dimensions">
+<div>
+<label for="width">Width (px)</label>
+<input type="number" id="width" min="1" max="10000" placeholder="Width">
+</div>
+<div>
+<label for="height">Height (px)</label>
+<input type="number" id="height" min="1" max="10000" placeholder="Height">
+</div>
+</div>
+
+<div class="check">
+<input type="checkbox" id="ratio" checked>
+<label for="ratio">Maintain original aspect ratio</label>
+</div>
+
+<label for="background">Background</label>
+<select id="background">
+<option value="white">White background</option>
+<option value="transparent">Transparent background (PNG only)</option>
+</select>
+
+<label for="format">Output format</label>
+<select id="format">
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+</select>
+
+<img id="preview" alt="Signature preview">
+<p id="message">Select an image to get started.</p>
+
+<button id="resize" disabled>Resize Signature</button>
+<button id="download" disabled>Download Signature</button>
+
+<p class="note">Tip: Use a clear signature image with good contrast. Check the required dimensions and file size of the application before uploading.</p>
+</div>
+
+<div class="back"><a href="index.html">← Back to ELQAVIO Home</a></div>
+</div>
+
+<footer>© 2026 ELQAVIO. All Rights Reserved.</footer>
+
+<script>
+const photo=document.getElementById("photo");
+const widthInput=document.getElementById("width");
+const heightInput=document.getElementById("height");
+const ratio=document.getElementById("ratio");
+const background=document.getElementById("background");
+const format=document.getElementById("format");
+const preview=document.getElementById("preview");
+const message=document.getElementById("message");
+const resize=document.getElementById("resize");
+const download=document.getElementById("download");
+
+let img=new Image();
+let originalWidth=0;
+let originalHeight=0;
+let outputUrl=null;
+
+photo.addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  message.textContent="Please select a valid image.";
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=function(e){
+  img.onload=function(){
+   originalWidth=img.naturalWidth;
+   originalHeight=img.naturalHeight;
+   widthInput.value=originalWidth;
+   heightInput.value=originalHeight;
+   preview.src=e.target.result;
+   preview.style.display="block";
+   message.textContent="Original size: "+originalWidth+" × "+originalHeight+" px";
+   resize.disabled=false;
+   download.disabled=true;
+  };
+  img.src=e.target.result;
+ };
+ reader.readAsDataURL(file);
+});
+
+widthInput.addEventListener("input",function(){
+ if(ratio.checked&&originalWidth){
+  const w=Number(widthInput.value);
+  heightInput.value=w>0?Math.round(w*originalHeight/originalWidth):"";
+ }
+});
+
+heightInput.addEventListener("input",function(){
+ if(ratio.checked&&originalHeight){
+  const h=Number(heightInput.value);
+  widthInput.value=h>0?Math.round(h*originalWidth/originalHeight):"";
+ }
+});
+
+format.addEventListener("change",function(){
+ if(format.value==="image/jpeg"){
+  background.value="white";
+  background.querySelector('option[value="transparent"]').disabled=true;
+ }else{
+  background.querySelector('option[value="transparent"]').disabled=false;
+ }
+});
+
+resize.addEventListener("click",function(){
+ const w=Number(widthInput.value);
+ const h=Number(heightInput.value);
+
+ if(!img.naturalWidth||!w||!h||w<1||h<1||w>10000||h>10000){
+  message.textContent="Enter valid width and height (1–10000 px).";
+  return;
+ }
+
+ const canvas=document.createElement("canvas");
+ canvas.width=w;
+ canvas.height=h;
+ const ctx=canvas.getContext("2d");
+
+ if(background.value==="white"){
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,w,h);
+ }
+
+ ctx.drawImage(img,0,0,w,h);
+
+ canvas.toBlob(function(blob){
+  if(!blob){
+   message.textContent="Could not resize the signature. Please try again.";
+   return;
+  }
+  if(outputUrl)URL.revokeObjectURL(outputUrl);
+  outputUrl=URL.createObjectURL(blob);
+  preview.src=outputUrl;
+  message.textContent="Signature resized successfully: "+w+" × "+h+" px";
+  download.disabled=false;
+ },format.value,0.95);
+});
+
+download.addEventListener("click",function(){
+ if(!outputUrl)return;
+ const a=document.createElement("a");
+ a.href=outputUrl;
+ a.download="elqavio-signature."+(format.value==="image/png"?"png":"jpg");
+ a.click();
+});
+</script>
+</body>
+</html>
