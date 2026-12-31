@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Metadata Viewer - ELQAVIO</title>
+<meta name="description" content="View PDF file information and metadata online for free.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#f4f8fc;color:#173b68}
+.container{max-width:700px;margin:25px auto;background:#fff;padding:22px;border-radius:14px;box-shadow:0 3px 15px #0000000d}
+.back{display:inline-block;text-decoration:none;color:#087e8b;font-weight:bold;margin-bottom:15px}
+h1{text-align:center;font-size:26px}
+p{text-align:center;color:#52657b;line-height:1.6}
+label{display:block;font-weight:bold;margin:22px 0 9px}
+input,button{width:100%;padding:14px;border:1px solid #ccd8e5;border-radius:8px;font-size:16px}
+button{background:#087e8b;color:white;border:0;font-weight:bold;margin-top:16px;cursor:pointer}
+button:disabled{opacity:.5}
+#status{text-align:center;margin-top:18px;color:#087e8b;font-weight:bold}
+#result{display:none;margin-top:22px}
+table{width:100%;border-collapse:collapse}
+td{padding:13px 10px;border-bottom:1px solid #e5edf5;overflow-wrap:anywhere}
+td:first-child{font-weight:bold;width:38%;color:#173b68}
+td:last-child{color:#52657b}
+.note{font-size:13px;color:#718096;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Back to Home</a>
+<h1>📋 PDF Metadata Viewer</h1>
+<p>View the basic information and metadata of your PDF file.</p>
+
+<label for="pdfFile">Select PDF File</label>
+<input type="file" id="pdfFile" accept="application/pdf">
+
+<button id="viewBtn" disabled>View PDF Information</button>
+<div id="status">Select a PDF file to begin.</div>
+
+<div id="result">
+<table>
+<tbody id="details"></tbody>
+</table>
+<p class="note">Information is processed in your browser. Your PDF is not uploaded to our server.</p>
+</div>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const pdfFile=document.getElementById("pdfFile");
+const viewBtn=document.getElementById("viewBtn");
+const statusBox=document.getElementById("status");
+const result=document.getElementById("result");
+const details=document.getElementById("details");
+
+function formatSize(bytes){
+  if(bytes<1024)return bytes+" Bytes";
+  if(bytes<1048576)return (bytes/1024).toFixed(2)+" KB";
+  return (bytes/1048576).toFixed(2)+" MB";
+}
+
+function formatDate(value){
+  if(!value)return "Not available";
+  const match=String(value).match(/^D:(\d{4})(\d{2})?(\d{2})?/);
+  if(match){
+    return [match[1],match[2]||"01",match[3]||"01"].join("-");
+  }
+  const date=new Date(value);
+  return isNaN(date.getTime())?String(value):date.toLocaleString();
+}
+
+function addRow(label,value){
+  const tr=document.createElement("tr");
+  const key=document.createElement("td");
+  const val=document.createElement("td");
+  key.textContent=label;
+  val.textContent=value||"Not available";
+  tr.appendChild(key);
+  tr.appendChild(val);
+  details.appendChild(tr);
+}
+
+pdfFile.addEventListener("change",()=>{
+  result.style.display="none";
+  if(pdfFile.files.length){
+    viewBtn.disabled=false;
+    statusBox.textContent="PDF selected. Ready to view.";
+  }else{
+    viewBtn.disabled=true;
+    statusBox.textContent="Select a PDF file to begin.";
+  }
+});
+
+viewBtn.addEventListener("click",async()=>{
+  const file=pdfFile.files[0];
+  if(!file)return;
+
+  viewBtn.disabled=true;
+  result.style.display="none";
+  statusBox.textContent="Reading PDF information...";
+
+  try{
+    const buffer=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({
+      data:new Uint8Array(buffer)
+    }).promise;
+
+    const metadata=await pdf.getMetadata();
+    const info=metadata.info||{};
+
+    details.innerHTML="";
+    addRow("File Name",file.name);
+    addRow("File Size",formatSize(file.size));
+    addRow("Total Pages",pdf.numPages);
+    addRow("PDF Version",info.PDFFormatVersion);
+    addRow("Title",info.Title);
+    addRow("Author",info.Author);
+    addRow("Subject",info.Subject);
+    addRow("Creator",info.Creator);
+    addRow("Producer",info.Producer);
+    addRow("Creation Date",formatDate(info.CreationDate));
+    addRow("Modified Date",formatDate(info.ModDate));
+    addRow("Keywords",info.Keywords);
+
+    result.style.display="block";
+    statusBox.textContent="PDF information loaded successfully!";
+  }catch(error){
+    console.error(error);
+    statusBox.textContent="Unable to read this PDF. Please try another file.";
+  }finally{
+    viewBtn.disabled=false;
+  }
+});
+</script>
+</body>
+</html>
