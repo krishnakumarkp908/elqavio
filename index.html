@@ -763,7 +763,17 @@ const cards = document.querySelectorAll(".card, .tool");
         : "none";
 
   });
+document.querySelectorAll("section").forEach(section => {
+  const items = section.querySelectorAll(".card, .tool");
 
+  if (items.length > 0) {
+    const hasVisibleItem = Array.from(items).some(
+      item => item.style.display !== "none"
+    );
+
+    section.style.display = !query || hasVisibleItem ? "" : "none";
+  }
+});
   document
     .getElementById("categories")
     .scrollIntoView({ behavior: "smooth" });
