@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Free BMI Calculator | ELQAVIO</title>
+<meta name="description" content="Calculate your Body Mass Index (BMI) using your height and weight with the free ELQAVIO BMI Calculator.">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #24344d;
+  line-height: 1.6;
+}
+
+header {
+  background: #173b68;
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.container {
+  max-width: 600px;
+  margin: 25px auto;
+  padding: 22px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 16px 0 7px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd6e2;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #087f8c;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #066a75;
+}
+
+#result {
+  display: none;
+  margin-top: 22px;
+  padding: 18px;
+  background: #eff8fa;
+  border: 1px solid #d5e9ed;
+  border-radius: 10px;
+  text-align: center;
+}
+
+#bmiValue {
+  font-size: 36px;
+  font-weight: bold;
+  color: #087f8c;
+}
+
+#category {
+  font-size: 19px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.error {
+  color: #c62828;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.info {
+  margin-top: 28px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+th, td {
+  padding: 10px;
+  border: 1px solid #dce3eb;
+  text-align: left;
+}
+
+th {
+  background: #f0f5fa;
+}
+
+.note {
+  background: #fff8e8;
+  border-left: 4px solid #e5a928;
+  padding: 13px;
+  margin-top: 20px;
+  border-radius: 5px;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 11px 16px;
+  background: #173b68;
+  color: white;
+  text-decoration: none;
+  border-radius: 7px;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+}
+
+@media(max-width: 400px) {
+  .container {
+    margin: 15px;
+    padding: 17px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>BMI Calculator</h1>
+  <p>Calculate Your Body Mass Index Online</p>
+</header>
+
+<main class="container">
+
+  <h2>Calculate Your BMI</h2>
+
+  <p>Enter your height and weight below.</p>
+
+  <label for="height">Height (cm)</label>
+  <input type="number" id="height" placeholder="Example: 170" min="1" max="300" step="any">
+
+  <label for="weight">Weight (kg)</label>
+  <input type="number" id="weight" placeholder="Example: 65" min="1" max="500" step="any">
+
+  <button onclick="calculateBMI()">Calculate BMI</button>
+
+  <p id="error" class="error"></p>
+
+  <section id="result">
+    <h2>Your BMI Result</h2>
+    <div id="bmiValue">0</div>
+    <div id="category"></div>
+    <p id="message"></p>
+  </section>
+
+  <div class="info">
+
+    <h2>What is BMI?</h2>
+
+    <p>
+      Body Mass Index (BMI) is a measure calculated using a person's
+      weight and height. It is commonly used as a screening tool
+      to understand weight categories.
+    </p>
+
+    <h2>Adult BMI Categories</h2>
+
+    <table>
+      <tr>
+        <th>BMI Range</th>
+        <th>Category</th>
+      </tr>
+      <tr>
+        <td>Below 18.5</td>
+        <td>Underweight</td>
+      </tr>
+      <tr>
+        <td>18.5 – 24.9</td>
+        <td>Healthy weight</td>
+      </tr>
+      <tr>
+        <td>25 – 29.9</td>
+        <td>Overweight</td>
+      </tr>
+      <tr>
+        <td>30 or above</td>
+        <td>Obesity</td>
+      </tr>
+    </table>
+
+    <div class="note">
+      <strong>Important:</strong> BMI is a general screening measure,
+      not a diagnosis. These adult categories are not suitable for
+      children, teenagers or pregnancy. BMI does not directly measure
+      body fat or overall health. Consult a qualified healthcare
+      professional for personal health advice.
+    </div>
+
+  </div>
+
+  <a class="back" href="index.html">← Back to ELQAVIO Home</a>
+
+</main>
+
+<footer>
+  © 2027 ELQAVIO. All Rights Reserved.
+</footer>
+
+<script>
+function calculateBMI() {
+  const heightInput = document.getElementById("height");
+  const weightInput = document.getElementById("weight");
+  const error = document.getElementById("error");
+  const result = document.getElementById("result");
+
+  error.textContent = "";
+  result.style.display = "none";
+
+  const height = Number(heightInput.value);
+  const weight = Number(weightInput.value);
+
+  if (
+    !heightInput.value ||
+    !weightInput.value ||
+    !Number.isFinite(height) ||
+    !Number.isFinite(weight) ||
+    height <= 0 ||
+    weight <= 0 ||
+    height > 300 ||
+    weight > 500
+  ) {
+    error.textContent = "Please enter valid height and weight.";
+    return;
+  }
+
+  const heightMetres = height / 100;
+  const bmi = weight / (heightMetres * heightMetres);
+
+  let category = "";
+
+  if (bmi < 18.5) {
+    category = "Underweight";
+  } else if (bmi < 25) {
+    category = "Healthy weight";
+  } else if (bmi < 30) {
+    category = "Overweight";
+  } else {
+    category = "Obesity";
+  }
+
+  document.getElementById("bmiValue").textContent = bmi.toFixed(1);
+  document.getElementById("category").textContent = category;
+  document.getElementById("message").textContent =
+    "Your BMI category is " + category + ".";
+
+  result.style.display = "block";
+}
+</script>
+
+</body>
+</html>
