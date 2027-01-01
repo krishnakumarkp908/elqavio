@@ -414,7 +414,20 @@ footer a {
     padding: 0 12px;
   }
 }
+@keyframes searchPulse {
+  0%, 100% {
+    background-color: #ffffff;
+    box-shadow: 0 0 0 transparent;
+  }
+  50% {
+    background-color: #e0f2fe;
+    box-shadow: 0 0 12px #38bdf8;
+  }
+}
 
+.search-result-highlight {
+  animation: searchPulse 1s ease-in-out 2;
+}
 </style>
 </head>
 
@@ -497,7 +510,8 @@ footer a {
 
       <a class="card" href="#information"
          data-search="useful information guides">
-        <div class="icon">📚</div>
+        :block;text-decoration:none;color:inherit">
+  <strong>🔒 PDF Protect</strong><div class="icon">📚</div>
         <h3>Useful Information</h3>
         <p>Practical guides, tips and helpful information.</p>
       </a>
@@ -562,8 +576,7 @@ footer a {
   <small>Combine PDF files.</small>
 </a>
 
-<a class="tool" href="pdf-protect.html" style="display:block;text-decoration:none;color:inherit">
-  <strong>🔒 PDF Protect</strong>
+<a class="tool" href="pdf-protect.html" style="display
   <small>Protect PDF files with a password.</small>
 </a>
 
@@ -757,11 +770,15 @@ const cards = document.querySelectorAll(".card, .tool");
       card.dataset.search || ""
     ).toLowerCase();
 
-    card.style.display =
-      !query || text.includes(query) || keywords.includes(query)
-        ? ""
-        : "none";
+const matched =
+  !query || text.includes(query) || keywords.includes(query);
 
+card.style.display = matched ? "" : "none";
+
+card.classList.toggle(
+  "search-result-highlight",
+  !!query && matched
+);
   });
 document.querySelectorAll("section").forEach(section => {
   const items = section.querySelectorAll(".card, .tool");
@@ -782,12 +799,8 @@ document.querySelectorAll("section").forEach(section => {
 
 document
   .getElementById("searchInput")
-  .addEventListener("keydown", function(event) {
-
-    if (event.key === "Enter") {
-      searchItems();
-    }
-
+  .addEventListener("input", function() {
+    searchItems();
   });
 
 </script>
