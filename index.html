@@ -436,6 +436,21 @@ footer a {
 .search-result-highlight {
   animation: searchPulse 1s ease-in-out 2;
 }
+  /* Section Highlight Effect */
+.section-highlight .card,
+.section-highlight .tool {
+  animation: tealHighlight 2s ease;
+}
+
+@keyframes tealHighlight {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(0, 180, 170, 0);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(0, 180, 170, 0.65);
+    border-color: #00b8a9;
+  }
+}
 </style>
 </head>
 
