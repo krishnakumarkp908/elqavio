@@ -748,7 +748,11 @@ footer a {
 </footer>
 
 <script>
-
+function resetSearch() {
+  document.getElementById("searchInput").value = "";
+  searchItems();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 function searchItems() {
 
   const query = document
